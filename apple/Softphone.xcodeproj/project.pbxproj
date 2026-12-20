@@ -1,0 +1,394 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		02F5B2656AD9A6606EDD6C70 /* XCConfigurationList */ = {
+				buildConfigurations = (
+					"4063F97BFDEB2D5474487E76",
+					AFC56126263C579520E77777
+				);
+				defaultConfigurationIsVisible = 0;
+				defaultConfigurationName = Release;
+				isa = XCConfigurationList;
+			};
+		08B0ED267D16D456E092DCC6 /* XCBuildConfiguration */ = {
+				buildSettings = {
+					ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+					CLANG_ENABLE_MODULES = YES;
+					CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SoftphoneMac.entitlements";
+					CODE_SIGN_STYLE = Automatic;
+					CURRENT_PROJECT_VERSION = "1";
+					DEVELOPMENT_TEAM = "";
+					ENABLE_HARDENED_RUNTIME = YES;
+					GENERATE_INFOPLIST_FILE = NO;
+					HEADER_SEARCH_PATHS = (
+						"$(SRCROOT)/Sources/SoftphoneFFI/include"
+					);
+					INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
+					LD_RUNPATH_SEARCH_PATHS = (
+						"$(inherited)",
+						"@executable_path/../Frameworks"
+					);
+					LIBRARY_SEARCH_PATHS = (
+						"$(inherited)",
+						"/usr/local/opt/openssl@3/lib",
+						"/opt/homebrew/opt/openssl@3/lib"
+					);
+					MARKETING_VERSION = "0.1.0";
+					OTHER_LDFLAGS = (
+						"$(inherited)",
+						"$(SRCROOT)/Sources/SoftphoneFFI/lib/libsoftphone_ffi.a",
+						-lssl,
+						-lcrypto,
+						-lz,
+						-lresolv,
+						-framework,
+						AudioToolbox,
+						-framework,
+						CoreAudio,
+						-framework,
+						CoreFoundation,
+						-framework,
+						SystemConfiguration
+					);
+					OTHER_SWIFT_FLAGS = (
+						"$(inherited)",
+						-Xcc,
+						"-fmodule-map-file=$(SRCROOT)/Sources/SoftphoneFFI/include/module.modulemap"
+					);
+					PRODUCT_BUNDLE_IDENTIFIER = io.github.kevinb6e.softphone.mac;
+					PRODUCT_NAME = Softphone;
+					SWIFT_EMIT_LOC_STRINGS = YES;
+					SWIFT_VERSION = "6.0";
+				};
+				isa = XCBuildConfiguration;
+				name = Release;
+			};
+		29DBB65C3638129485A92362 /* PBXFrameworksBuildPhase */ = {
+				files = ();
+				isa = PBXFrameworksBuildPhase;
+			};
+		2E7F9DF8461B320A500F1556 /* XCBuildConfiguration */ = {
+				buildSettings = {
+					BUNDLE_LOADER = "$(TEST_HOST)";
+					CODE_SIGN_STYLE = Automatic;
+					GENERATE_INFOPLIST_FILE = YES;
+					HEADER_SEARCH_PATHS = (
+						"$(SRCROOT)/Sources/SoftphoneFFI/include"
+					);
+					LIBRARY_SEARCH_PATHS = (
+						"$(inherited)",
+						"/usr/local/opt/openssl@3/lib",
+						"/opt/homebrew/opt/openssl@3/lib"
+					);
+					OTHER_LDFLAGS = (
+						"$(inherited)",
+						"$(SRCROOT)/Sources/SoftphoneFFI/lib/libsoftphone_ffi.a",
+						-lssl,
+						-lcrypto,
+						-lz,
+						-lresolv,
+						-framework,
+						AudioToolbox,
+						-framework,
+						CoreAudio,
+						-framework,
+						CoreFoundation,
+						-framework,
+						SystemConfiguration
+					);
+					OTHER_SWIFT_FLAGS = (
+						"$(inherited)",
+						-Xcc,
+						"-fmodule-map-file=$(SRCROOT)/Sources/SoftphoneFFI/include/module.modulemap"
+					);
+					PRODUCT_BUNDLE_IDENTIFIER = io.github.kevinb6e.softphone.mac.tests;
+					PRODUCT_NAME = SoftphoneCoreTests;
+					SWIFT_VERSION = "6.0";
+					TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Softphone.app/Contents/MacOS/Softphone";
+				};
+				isa = XCBuildConfiguration;
+				name = Debug;
+			};
+		3545CBE2C9403862A578A647 /* PBXFrameworksBuildPhase */ = {
+				files = ();
+				isa = PBXFrameworksBuildPhase;
+			};
+		4063F97BFDEB2D5474487E76 /* XCBuildConfiguration */ = {
+				buildSettings = {
+					ALWAYS_SEARCH_USER_PATHS = NO;
+					CLANG_ENABLE_MODULES = YES;
+					MACOSX_DEPLOYMENT_TARGET = "15.0";
+					ONLY_ACTIVE_ARCH = YES;
+					SDKROOT = macosx;
+					SWIFT_VERSION = "6.0";
+				};
+				isa = XCBuildConfiguration;
+				name = Debug;
+			};
+		4909CF5B71DADF9AAF94A547 /* PBXResourcesBuildPhase */ = {
+				files = ();
+				isa = PBXResourcesBuildPhase;
+			};
+		4968C7A1C4D4C69772C3C8F7 /* PBXResourcesBuildPhase */ = {
+				files = ();
+				isa = PBXResourcesBuildPhase;
+			};
+		58AE7E96BEDAC44FE9F29185 /* PBXNativeTarget */ = {
+				buildConfigurationList = D63D10498EFEE24B4ED6B881;
+				buildPhases = (
+					A939578A854335C4775B7B06,
+					"29DBB65C3638129485A92362",
+					"4968C7A1C4D4C69772C3C8F7"
+				);
+				buildRules = ();
+				dependencies = ();
+				fileSystemSynchronizedGroups = (
+					CA07E3157A0544EE8B87E2B0
+				);
+				isa = PBXNativeTarget;
+				name = SoftphoneCoreTests;
+				productName = SoftphoneCoreTests;
+				productReference = C4E554DCAC83A81C4AEA1242;
+				productType = com.apple.product-type.bundle.unit-test;
+			};
+		7ED5F8B8A55448E31D3CBCBC /* PBXProject */ = {
+				buildConfigurationList = "02F5B2656AD9A6606EDD6C70";
+				compatibilityVersion = "Xcode 16.0";
+				developmentRegion = en;
+				hasScannedForEncodings = 0;
+				isa = PBXProject;
+				knownRegions = (
+					en
+				);
+				mainGroup = C581503F0BCB64D7E9C39787;
+				productRefGroup = D788DD82E83D34F792C5E1A2;
+				projectDirPath = "";
+				targets = (
+					EE73474A28CCAC94A735A12A,
+					"58AE7E96BEDAC44FE9F29185"
+				);
+			};
+		840B89649B1C43F5672642E9 /* PBXShellScriptBuildPhase */ = {
+				alwaysOutOfDate = 1;
+				inputPaths = ();
+				isa = PBXShellScriptBuildPhase;
+				name = "Build Rust FFI";
+				outputPaths = (
+					"$(SRCROOT)/Sources/SoftphoneFFI/lib/libsoftphone_ffi.a"
+				);
+				shellPath = /bin/sh;
+				shellScript = "cd \"$SRCROOT\"\nif [ \"$CONFIGURATION\" = \"Release\" ]; then\n  ./scripts/build-rust.sh --release\nelse\n  ./scripts/build-rust.sh\nfi\n";
+			};
+		87548047E2461D2811032E19 /* XCBuildConfiguration */ = {
+				buildSettings = {
+					ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+					CLANG_ENABLE_MODULES = YES;
+					CODE_SIGN_ENTITLEMENTS = "$(SRCROOT)/SoftphoneMac.entitlements";
+					CODE_SIGN_STYLE = Automatic;
+					CURRENT_PROJECT_VERSION = "1";
+					DEVELOPMENT_TEAM = "";
+					ENABLE_TESTABILITY = YES;
+					GENERATE_INFOPLIST_FILE = NO;
+					HEADER_SEARCH_PATHS = (
+						"$(SRCROOT)/Sources/SoftphoneFFI/include"
+					);
+					INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
+					LD_RUNPATH_SEARCH_PATHS = (
+						"$(inherited)",
+						"@executable_path/../Frameworks"
+					);
+					LIBRARY_SEARCH_PATHS = (
+						"$(inherited)",
+						"/usr/local/opt/openssl@3/lib",
+						"/opt/homebrew/opt/openssl@3/lib"
+					);
+					MARKETING_VERSION = "0.1.0";
+					OTHER_LDFLAGS = (
+						"$(inherited)",
+						"$(SRCROOT)/Sources/SoftphoneFFI/lib/libsoftphone_ffi.a",
+						-lssl,
+						-lcrypto,
+						-lz,
+						-lresolv,
+						-framework,
+						AudioToolbox,
+						-framework,
+						CoreAudio,
+						-framework,
+						CoreFoundation,
+						-framework,
+						SystemConfiguration
+					);
+					OTHER_SWIFT_FLAGS = (
+						"$(inherited)",
+						-Xcc,
+						"-fmodule-map-file=$(SRCROOT)/Sources/SoftphoneFFI/include/module.modulemap"
+					);
+					PRODUCT_BUNDLE_IDENTIFIER = io.github.kevinb6e.softphone.mac;
+					PRODUCT_NAME = Softphone;
+					SWIFT_EMIT_LOC_STRINGS = YES;
+					SWIFT_VERSION = "6.0";
+				};
+				isa = XCBuildConfiguration;
+				name = Debug;
+			};
+		902FFE051149B6574718EE9B /* PBXSourcesBuildPhase */ = {
+				files = ();
+				isa = PBXSourcesBuildPhase;
+			};
+		9AE14B0928FA8E0508D1BE4F /* XCBuildConfiguration */ = {
+				buildSettings = {
+					BUNDLE_LOADER = "$(TEST_HOST)";
+					CODE_SIGN_STYLE = Automatic;
+					GENERATE_INFOPLIST_FILE = YES;
+					HEADER_SEARCH_PATHS = (
+						"$(SRCROOT)/Sources/SoftphoneFFI/include"
+					);
+					LIBRARY_SEARCH_PATHS = (
+						"$(inherited)",
+						"/usr/local/opt/openssl@3/lib",
+						"/opt/homebrew/opt/openssl@3/lib"
+					);
+					OTHER_LDFLAGS = (
+						"$(inherited)",
+						"$(SRCROOT)/Sources/SoftphoneFFI/lib/libsoftphone_ffi.a",
+						-lssl,
+						-lcrypto,
+						-lz,
+						-lresolv,
+						-framework,
+						AudioToolbox,
+						-framework,
+						CoreAudio,
+						-framework,
+						CoreFoundation,
+						-framework,
+						SystemConfiguration
+					);
+					OTHER_SWIFT_FLAGS = (
+						"$(inherited)",
+						-Xcc,
+						"-fmodule-map-file=$(SRCROOT)/Sources/SoftphoneFFI/include/module.modulemap"
+					);
+					PRODUCT_BUNDLE_IDENTIFIER = io.github.kevinb6e.softphone.mac.tests;
+					PRODUCT_NAME = SoftphoneCoreTests;
+					SWIFT_VERSION = "6.0";
+					TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Softphone.app/Contents/MacOS/Softphone";
+				};
+				isa = XCBuildConfiguration;
+				name = Release;
+			};
+		9BBC6AABB254640D24A1B88B /* XCConfigurationList */ = {
+				buildConfigurations = (
+					"87548047E2461D2811032E19",
+					"08B0ED267D16D456E092DCC6"
+				);
+				defaultConfigurationIsVisible = 0;
+				defaultConfigurationName = Release;
+				isa = XCConfigurationList;
+			};
+		A462094E9D273CE18D1D4DF6 /* PBXFileReference */ = {
+				explicitFileType = wrapper.application;
+				isa = PBXFileReference;
+				path = Softphone.app;
+				sourceTree = BUILT_PRODUCTS_DIR;
+			};
+		A939578A854335C4775B7B06 /* PBXSourcesBuildPhase */ = {
+				files = ();
+				isa = PBXSourcesBuildPhase;
+			};
+		AB37DA6F94328277A7816D12 /* PBXFileSystemSynchronizedRootGroup */ = {
+				isa = PBXFileSystemSynchronizedRootGroup;
+				path = Sources/SoftphoneCore;
+				sourceTree = "<group>";
+			};
+		AFC56126263C579520E77777 /* XCBuildConfiguration */ = {
+				buildSettings = {
+					ALWAYS_SEARCH_USER_PATHS = NO;
+					CLANG_ENABLE_MODULES = YES;
+					MACOSX_DEPLOYMENT_TARGET = "15.0";
+					SDKROOT = macosx;
+					SWIFT_VERSION = "6.0";
+				};
+				isa = XCBuildConfiguration;
+				name = Release;
+			};
+		C4E554DCAC83A81C4AEA1242 /* PBXFileReference */ = {
+				explicitFileType = wrapper.cfbundle;
+				isa = PBXFileReference;
+				path = SoftphoneCoreTests.xctest;
+				sourceTree = BUILT_PRODUCTS_DIR;
+			};
+		C581503F0BCB64D7E9C39787 /* PBXGroup */ = {
+				children = (
+					FBA5F475B267DC0399FBA3A2,
+					AB37DA6F94328277A7816D12,
+					CA07E3157A0544EE8B87E2B0,
+					DDBB0495C0A5A2464849C157,
+					D788DD82E83D34F792C5E1A2
+				);
+				isa = PBXGroup;
+				sourceTree = "<group>";
+			};
+		CA07E3157A0544EE8B87E2B0 /* PBXFileSystemSynchronizedRootGroup */ = {
+				isa = PBXFileSystemSynchronizedRootGroup;
+				path = Tests/SoftphoneCoreTests;
+				sourceTree = "<group>";
+			};
+		D63D10498EFEE24B4ED6B881 /* XCConfigurationList */ = {
+				buildConfigurations = (
+					"2E7F9DF8461B320A500F1556",
+					"9AE14B0928FA8E0508D1BE4F"
+				);
+				defaultConfigurationIsVisible = 0;
+				defaultConfigurationName = Release;
+				isa = XCConfigurationList;
+			};
+		D788DD82E83D34F792C5E1A2 /* PBXGroup */ = {
+				children = (
+					A462094E9D273CE18D1D4DF6,
+					C4E554DCAC83A81C4AEA1242
+				);
+				isa = PBXGroup;
+				name = Products;
+				sourceTree = "<group>";
+			};
+		DDBB0495C0A5A2464849C157 /* PBXGroup */ = {
+				children = ();
+				isa = PBXGroup;
+				name = "FFI Headers";
+				path = Sources/SoftphoneFFI/include;
+				sourceTree = "<group>";
+			};
+		EE73474A28CCAC94A735A12A /* PBXNativeTarget */ = {
+				buildConfigurationList = "9BBC6AABB254640D24A1B88B";
+				buildPhases = (
+					"840B89649B1C43F5672642E9",
+					"902FFE051149B6574718EE9B",
+					"3545CBE2C9403862A578A647",
+					"4909CF5B71DADF9AAF94A547"
+				);
+				buildRules = ();
+				dependencies = ();
+				fileSystemSynchronizedGroups = (
+					FBA5F475B267DC0399FBA3A2,
+					AB37DA6F94328277A7816D12
+				);
+				isa = PBXNativeTarget;
+				name = SoftphoneMac;
+				productName = Softphone;
+				productReference = A462094E9D273CE18D1D4DF6;
+				productType = com.apple.product-type.application;
+			};
+		FBA5F475B267DC0399FBA3A2 /* PBXFileSystemSynchronizedRootGroup */ = {
+				isa = PBXFileSystemSynchronizedRootGroup;
+				path = Sources/SoftphoneMac;
+				sourceTree = "<group>";
+			};
+	};
+	rootObject = 7ED5F8B8A55448E31D3CBCBC /* PBXProject */;
+}

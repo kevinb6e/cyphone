@@ -1,0 +1,18 @@
+[package]
+name = "softphone-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Headless reference consumer of softphone-core (M1 spike CLI, now on the seam)"
+license = "GPL-3.0-only"
+
+[[bin]]
+name = "softphone-cli"
+path = "src/main.rs"
+
+[dependencies]
+softphone-core = { path = "../softphone-core" }
+
+[features]
+# See `softphone-core/src/features.rs`: the MWI and Asterisk scenarios that
+# use transfer, forwarding, presence or message-waiting need it on.
+unproven = ["softphone-core/unproven"]

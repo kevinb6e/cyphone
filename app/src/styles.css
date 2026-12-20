@@ -1,0 +1,1811 @@
+/* MaxiPBX shell, phone-shaped: a header, one content column, a bottom tab bar,
+   white cards on a blue-grey page, one green call button. Every colour is a
+   token from tokens.css, and tokens.test.ts fails the build if a hex appears
+   here. No shadows: the reference separates things with borders and page
+   contrast. */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* WA theme owns colours, radii and shadows (see tokens.css for the alias
+   direction). Only the type scale is bridged: library components render at
+   this app's denser 14px reading size instead of WA's 16px default. */
+:root {
+  --wa-font-size-s: 12px;
+  --wa-font-size-m: 14px;
+  --wa-font-size-l: 16px;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+  flex: none;
+}
+
+/* The sprite is a `<defs>` holder, not an icon. The rule above beats its
+   width/height *attributes*, so without this it renders as a 1.25em inline box
+   in the body's flow: the shell starts 23px down the window and `100vh` then
+   runs 23px past the bottom, taking the tab bar with it. */
+#icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* --- top bar ------------------------------------------------------------ */
+
+#topbar {
+  height: var(--topbar-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  padding: 0 var(--gap-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.tb-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-2);
+}
+
+.tb-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.tb-name {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* The connection pill. Reference: a soft grey capsule with a status dot. */
+.tb-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* A long registration error must not push the avatar out of the window: the
+   pill takes what is left and truncates its own text. */
+#tb-status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.tb-pill[data-state="registered"] {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.tb-pill[data-state="registered"] .tb-dot {
+  background: var(--call);
+}
+.tb-pill[data-state="registering"] .tb-dot {
+  background: var(--warn);
+}
+.tb-pill[data-state="failed"] {
+  background: var(--accent-wash);
+  color: var(--danger);
+}
+.tb-pill[data-state="failed"] .tb-dot {
+  background: var(--danger);
+}
+
+.tb-account {
+  position: relative;
+  margin-left: auto;
+  flex: none;
+}
+
+/* The circle is a plain wa-button trigger; the dropdown panel, its items
+   and their checkmarks are Web Awesome's. Only the disc geometry is ours. */
+.tb-avatar-btn::part(base) {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Disabled only means "no choice to offer" for a lone line; the disc is an
+   identity label then, not a greyed-out control. */
+.tb-avatar-btn[disabled]::part(base) {
+  opacity: 1;
+  cursor: default;
+}
+
+.tb-avatar-btn wa-avatar {
+  --size: 30px;
+}
+
+.tb-avatar-btn wa-avatar::part(initials) {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.account-menu-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 240px;
+}
+
+/* --- shell -------------------------------------------------------------- */
+
+/* One column, phone-shaped. Nothing sits beside the content, and navigation is
+   a tab bar at the bottom, where a thumb expects it. */
+#main {
+  flex: 1;
+  min-height: 0;
+  padding: var(--gap-3);
+  overflow-y: auto;
+}
+
+.view {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.view.centred {
+  max-width: none;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* A call owns the whole window (ui-shell spec): no header, no tab bar,
+   nothing to click but the call controls. */
+body.in-call #topbar,
+body.in-call #tabbar {
+  display: none;
+}
+
+body.in-call #main {
+  padding: var(--gap-3);
+}
+
+/* --- tab bar ------------------------------------------------------------ */
+
+#tabbar {
+  flex: none;
+  height: var(--tabbar-h);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.tab {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 550;
+  /* A tab fills its cell, so the library's outset focus ring spills into the
+     neighbouring tab and past the window edge. Inset it: the keyboard focus
+     mark stays inside the cell it belongs to. */
+  --wa-focus-ring-width: 2px;
+  --wa-focus-ring-offset: -2px;
+}
+
+.tab::part(base) {
+  width: 100%;
+  height: 100%;
+  padding: 6px 2px;
+  background: transparent;
+  font-size: 10.5px;
+  font-weight: 550;
+}
+/* Icon over label stacks in light DOM: WA's internal row layout cannot be
+   flipped from ::part (shadow styles win), so the column is declared here. */
+.tab-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.tab::part(base):hover {
+  background: transparent;
+}
+
+.tab:hover {
+  color: var(--text-2);
+}
+
+.tab svg {
+  width: 24px;
+  height: 24px;
+}
+
+.tab.active {
+  color: var(--accent);
+}
+
+.tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- card --------------------------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--wa-shadow-s);
+  padding: var(--gap-3);
+  margin-bottom: var(--gap-3);
+}
+
+/* Settings sections follow the grouped-list pattern: a small header above
+   the card, explanatory text as a footer below it, spacing owned by those
+   margins instead of card margins. Scoped to Settings so the single cards
+   on other screens keep their own bottom margin. */
+.section-title {
+  margin: var(--gap-5) 0 var(--gap-2);
+  padding-left: var(--gap-1);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+/* Only the very first title (inside the account form) drops its top
+   margin. Scoping by :first-of-type on the scroll container instead hit
+   "Codecs audio" — the first direct-child h2 — and stuck it to the
+   accounts card above it. */
+#account-form > .section-title:first-of-type {
+  margin-top: 0;
+}
+
+.section-footer {
+  margin: var(--gap-2) var(--gap-1) 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+#view-settings .card {
+  margin-bottom: 0;
+  padding: var(--gap-4);
+}
+
+/* Label left, control right, hairline between rows: a sound/language row
+   reads in one line instead of stacking label over a full-width field. */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-3);
+  padding: var(--gap-2) 0;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--border);
+}
+
+.settings-row > span {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.settings-row wa-select {
+  flex: none;
+  width: 58%;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-3);
+  margin-bottom: var(--gap-3);
+}
+
+.card-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.card-title.sm {
+  font-size: 15px;
+  margin-bottom: var(--gap-2);
+}
+
+/* --- form controls ------------------------------------------------------ */
+
+label {
+  display: block;
+  margin-bottom: var(--gap-3);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+input[type="text"],
+input[type="password"],
+select {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.hint {
+  margin: var(--gap-2) 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+  user-select: text;
+}
+
+/* --- codec list ---------------------------------------------------------- */
+
+/* The card's rows are the only ones in the form, because the order is an
+   arrangement rather than a value: it cannot be typed, so it cannot be
+   validated as text. */
+.codec-list {
+  margin: var(--gap-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codec-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-2);
+  padding: 12px var(--gap-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.codec-row:last-child {
+  border-bottom: 0;
+}
+
+.codec-row.unavailable {
+  color: var(--text-3);
+}
+
+.codec-name {
+  flex: none;
+  min-width: 4.5em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.codec-detail {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.codec-move {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+
+.codec-btn {
+  color: var(--text-2);
+}
+
+.codec-btn::part(base) {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+.codec-btn[disabled] {
+  color: var(--border);
+}
+
+.codec-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* The grip: a pointer affordance, so it has no focus ring of its own. The
+   chevrons beside it are the keyboard path. */
+.codec-handle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--text-3);
+  cursor: grab;
+  touch-action: none;
+}
+
+.codec-handle:hover {
+  color: var(--text);
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+}
+
+.codec-row.dragging {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+/* The chevron is drawn pointing right. */
+.codec-btn.up svg {
+  transform: rotate(-90deg);
+}
+
+.codec-btn.down svg {
+  transform: rotate(90deg);
+}
+
+.form-error {
+  padding: var(--gap-2) var(--gap-3);
+  margin-bottom: var(--gap-3);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--accent-wash);
+  color: var(--danger);
+  font-size: 13px;
+  user-select: text;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-2);
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--surface-2);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover {
+  background: var(--accent-ink);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.btn.ghost:hover {
+  background: var(--accent-wash);
+}
+
+.btn.danger {
+  color: var(--danger);
+}
+
+.btn.danger:hover {
+  background: var(--accent-wash);
+}
+
+.btn.wide {
+  width: 100%;
+  /* Room above the button, and more below it, so a section ends at its own
+     control instead of the control reading as part of the card above. */
+  margin: var(--gap-2) 0 var(--gap-4);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Accent-filled disc icon buttons (clear/add): WA brand fill, our geometry. */
+.icon-btn::part(base) {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--gap-2);
+}
+
+.sub-form {
+  margin: var(--gap-3) 0;
+  padding: var(--gap-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+/* --- search and chips --------------------------------------------------- */
+
+/* Scoped under .card so this beats the generic card field margin below. */
+.card wa-input.search-field {
+  display: block;
+  margin-bottom: var(--gap-2);
+}
+
+/* 16px keeps WKWebView from zooming the field on focus. */
+#history-search,
+#contact-search {
+  --wa-font-size-m: 16px;
+}
+
+.search-field svg {
+  width: 16px;
+  height: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-2);
+  margin-bottom: var(--gap-3);
+}
+
+/* The selected chip carries the accent fill *and* a heavier weight, so the
+   selection survives a colour-blind reader and a greyscale screenshot. */
+.chip {
+  color: var(--text-2);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.chip::part(base) {
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.chip::part(base):hover {
+  background: var(--surface-3);
+}
+
+.chip.on {
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+.chip.on::part(base) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.chip .count {
+  margin-left: var(--gap-2);
+  padding: 1px 6px;
+  line-height: 1.4;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.chip.on .count {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+/* --- rows --------------------------------------------------------------- */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-label {
+  padding: var(--gap-3) var(--gap-2) var(--gap-1);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+  /* Negative margins bleed to the card edges; the width compensates them
+     so the right edge lands flush instead of one padding short. (Plain
+     100% left the hover band stopping 2*gap short on the right.) */
+  width: calc(100% + 2 * var(--gap-3));
+  margin: 0 calc(var(--gap-3) * -1);
+  padding: 12px var(--gap-3);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Hover paints on the row host, full-bleed: the WA button's own hover
+   background only covers its shrink-to-content base, which read as an
+   inset rectangle starting after the avatar. */
+.row:hover {
+  background: var(--surface-3);
+}
+
+.row::part(button):hover,
+.row-pick::part(button):hover {
+  background: transparent;
+}
+
+/* Group cards clip row hover/wash to the card radius. */
+.rows-card {
+  overflow: hidden;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row-av {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--wa-color-surface-border);
+  border-radius: 50%;
+  background: var(--wa-color-brand-fill-quiet);
+  color: var(--wa-color-brand-on-quiet);
+  font-weight: 650;
+  font-size: 12px;
+}
+
+.row-av.dir-out,
+.row-av.dir-in {
+  background: var(--wa-color-brand-fill-quiet);
+  color: var(--wa-color-brand-on-quiet);
+}
+
+.row-av.dir-missed {
+  background: var(--wa-color-neutral-fill-quiet);
+  color: var(--wa-color-text-quiet);
+}
+
+.row-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.row-name,
+.row-sub {
+  min-width: 0;
+}
+
+.row-name {
+  color: var(--text);
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-sub {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Presence: words, not colour alone (a11y) — the label carries the state
+   even where colour does not survive. */
+.row-status {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-meta {
+  flex: none;
+  color: var(--text-3);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+/* Stacks inside WA buttons: WA owns its internal layout, so multi-part
+   content (icon over label, avatar beside text) is wrapped in our own
+   light-DOM stack instead of fighting ::part(base) flex rules. */
+/* The label wrapper sizes to its content and the base centers it, so a long
+   nowrap sub-line would overflow the row symmetrically past both card
+   edges. Pin the wrapper to the button and let our stack ellipsize. */
+.row::part(button),
+.account-pick::part(button),
+.row-pick::part(button) {
+  width: 100%;
+  /* WA fixes the button height (--wa-form-control-height, 38px here),
+     which clipped the 40px avatar/call discs flat top and bottom.
+     Content height keeps them perfectly circular. */
+  height: auto;
+  overflow: hidden;
+}
+
+.row::part(label),
+.account-pick::part(label),
+.row-pick::part(label) {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-stack,
+.row-pick-stack {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  user-select: text;
+}
+
+.row.editing {
+  background: var(--accent-wash);
+}
+
+.row.missed .row-name {
+  color: var(--danger);
+}
+
+.call-disc {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.call-disc svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Time above duration, as the reference stacks them. Inline they collide into
+   "9:0522s". */
+.row-time,
+.row-dur {
+  display: block;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  flex: none;
+}
+
+.row-pick {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.row-pick::part(base) {
+  flex: 1;
+  justify-content: flex-start;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+
+/* The star fills when set — fill plus glyph, never colour alone. Plain WA
+   buttons in dense rows; only geometry and the pressed tint are ours. */
+.star-btn {
+  color: var(--text-3);
+}
+
+.star-btn::part(base) {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.star-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+}
+
+.star-btn[aria-pressed="true"] {
+  color: var(--warn);
+}
+
+.star-btn[aria-pressed="true"] svg {
+  fill: var(--warn);
+  stroke: var(--warn);
+}
+
+/* Reference: the recents call action is a filled blue disc. */
+.call-row-btn {
+  flex: none;
+}
+
+.call-row-btn::part(base) {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.call-row-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-3);
+  padding: var(--gap-5) var(--gap-2);
+  color: var(--text-3);
+  text-align: center;
+}
+
+.empty.failed {
+  color: var(--danger);
+}
+
+/* --- dialer ------------------------------------------------------------- */
+
+/* The dialer column fills the viewport height so the keypad rows flex and
+   Appeler stays above the fold at minimum window height. The head row
+   reserves the voicemail chip's height whether or not mail is waiting. */
+#view-dialer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.dial-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dialer-head {
+  min-height: 36px;
+  margin-bottom: var(--gap-2);
+}
+
+#view-dialer .pad {
+  flex: 1;
+  align-content: center;
+}
+
+/* Voicemail chip (ui-shell): count only; role=status announces changes,
+   so it sits just under the screen-reader utility it uses. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.vm-chip svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dial-wrap {
+  display: flex;
+  align-items: center;
+}
+
+/* The dial field keeps its big type; the backspace key sits in the input's
+   suffix slot (wa-input's own clear-all would change the one-char behavior
+   dialer.ts documents). */
+.dial-wrap wa-input {
+  flex: 1;
+  --wa-font-size-m: 24px;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+/* Borderless number display: the digits are the heading on this screen. */
+#dial-input::part(input-wrapper) {
+  background: transparent;
+  border-color: transparent;
+}
+
+#dial-input::part(input) {
+  text-align: center;
+}
+
+.dial-clear::part(base) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.dial-clear svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* The transfer screen: pushed under the controls like the keypad, one mode
+   at a time (blind entry while no transfer runs, consultation state while
+   one does). */
+.transfer {
+  align-self: stretch;
+  width: 100%;
+  margin-top: 0;
+}
+
+.transfer-peer {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.transfer wa-input {
+  display: block;
+  width: 100%;
+}
+
+.transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-3);
+  margin-top: var(--gap-2);
+}
+
+/* Reference: full-width keys with the letters underneath. */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-2) var(--gap-3);
+  max-width: 336px;
+  width: 100%;
+  margin: var(--gap-4) auto;
+}
+
+.pad.mini {
+  /* An explicit width, or `margin: auto` shrink-to-fits the grid and the keys
+     come out 35px instead of filling the card. */
+  width: 100%;
+  max-width: 224px;
+  margin: var(--gap-2) auto;
+  gap: var(--gap-2);
+}
+
+/* The in-call keypad is circles, as the reference draws it. The rectangular
+   keys this replaced came out 34x58px — too narrow to read a digit in and
+   nowhere near round. */
+.pad.mini .key {
+  aspect-ratio: 1;
+}
+
+.pad.mini .key::part(base) {
+  height: 100%;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 26px;
+}
+
+.pad.mini .key .letters {
+  font-size: 9.5px;
+}
+
+.key {
+  font-size: 22px;
+}
+
+.key::part(base) {
+  width: 100%;
+  padding: 16px 0;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.key::part(base):hover,
+.key::part(base):active {
+  background: var(--surface-3);
+}
+.key-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.1;
+}
+
+.key .letters {
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+/* The one green thing in the product: a WA success button, pill-shaped and
+   full width. */
+.call-pill {
+  display: flex;
+  width: min(240px, 100%);
+  margin-inline: auto;
+}
+
+.call-pill::part(base) {
+  flex: 1;
+  min-height: 52px;
+  padding: 13px;
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+}
+
+.call-pill.hangup {
+  /* The control row ends in labels; End needs the same breathing room it has
+     when the keypad pushes it down. Colour is the WA danger fill. Short and
+     centered rather than a full-width slab: End confirms, it does not lead. */
+  width: auto;
+  min-width: 168px;
+  margin-top: var(--gap-2);
+}
+
+/* --- call screens ------------------------------------------------------- */
+
+.call-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-5);
+  width: 100%;
+  max-width: 380px;
+  padding: var(--gap-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* With the keypad open the card carries six rows instead of four, so it
+   tightens its gaps. Sized so *Raccrocher* still clears the window's minimum
+   height (620px) — End is the one control that must never be what disappears. */
+#view-call.dtmf .call-card {
+  gap: var(--gap-2);
+  padding: var(--gap-4);
+}
+
+#incoming-avatar {
+  --size: 88px;
+}
+
+#call-avatar {
+  --size: 64px;
+}
+
+#view-call.dtmf #call-avatar {
+  --size: 44px;
+}
+
+.call-label {
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.call-peer {
+  max-width: 100%;
+  color: var(--text);
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call-sub {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.call-timer {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  color: var(--text-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.call-actions {
+  display: flex;
+  gap: var(--gap-5);
+  margin-top: var(--gap-3);
+}
+
+.round-btn,
+.ctrl {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* Icon-over-label stack inside the WA button; its plain hover tint would
+   paint the whole rectangle, so the button stays transparent. */
+.round-btn::part(base),
+.ctrl::part(base) {
+  padding: 0;
+  /* WA pins the control height (--wa-form-control-height), shorter than the
+     52-68px call discs: the disc overflowed onto the label below it. Content
+     height keeps the disc whole and the label clear. */
+  height: auto;
+  background: transparent;
+}
+/* Disc button plus sibling label as one grid unit, in normal flow: the
+   row height always includes the label, so a wrapped row can never paint
+   over it the way the in-button stack did. */
+.ctrl-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 calc((100% - 2 * var(--gap-3)) / 3);
+  min-width: 0;
+}
+
+.round-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 88px;
+}
+
+.ctrl-label {
+  max-width: 100%;
+  color: var(--text-2);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ctrl-unit:has(.ctrl[disabled]) .ctrl-label {
+  opacity: 0.45;
+}
+
+.round-btn::part(base):hover,
+.ctrl::part(base):hover {
+  background: transparent;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.round svg {
+  width: 26px;
+  height: 26px;
+}
+
+.round.call {
+  background: var(--call);
+  color: var(--on-accent);
+}
+
+#view-incoming .round {
+  width: 68px;
+  height: 68px;
+}
+
+
+
+.ctrl:hover .round,
+.round-btn:hover .round {
+  background: var(--surface-3);
+}
+
+.ctrl:active .round,
+.round-btn:active .round {
+  transform: scale(0.96);
+}
+
+.round.red {
+  background: var(--danger);
+  color: var(--on-accent);
+}
+
+/* Deterministic three-column grid: five controls always wrap 3+2 centered,
+   whatever the locale's label widths do (iPhone's in-call layout). */
+
+
+.ctrl-row {
+  display: flex;
+  width: 100%;
+  /* Identity (avatar, name, timer) groups above; controls start a clear
+     band below it instead of crowding the timer against the middle disc. */
+  margin-top: var(--gap-3);
+  /* Five controls (mute, hold, keypad, transfer, details) exceed the
+     minimum card width; wrapping pushes content down exactly like the
+     keypad does, so End keeps its position. Wrapped rows center, so the
+     shorter last row mirrors the full first row instead of hugging left. */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-3);
+}
+
+.ctrl[aria-pressed="true"] .round {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ctrl[disabled] {
+  opacity: 0.45;
+}
+
+#call-spinner {
+  --size: 14px;
+}
+
+/* --- settings ----------------------------------------------------------- */
+
+.account-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-2);
+}
+
+/* One grouped list, hairline between rows: a row is a bare account line to
+   tap, not a small card carrying its own buttons. The selected line washes
+   full-bleed to the card edges and carries a check. */
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+  margin: 0 calc(var(--gap-4) * -1);
+  padding: var(--gap-2) var(--gap-4);
+}
+
+.account-row:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+.account-row.selected {
+  background: var(--accent-wash);
+}
+
+.account-row[data-state="disabled"] .account-pick {
+  opacity: 0.55;
+}
+
+.account-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.account-check svg {
+  width: 18px;
+  height: 18px;
+}
+
+.account-pick {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: inherit;
+  text-align: left;
+}
+
+.account-pick::part(base) {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+.account-pick-stack {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-3);
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+
+.account-pick::part(base):hover {
+  background: transparent;
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.account-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-name {
+  font-weight: 650;
+}
+
+/* State then address on one line: state keeps its colour and never
+   truncates, the address ellipsizes against it. */
+.account-subtitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.account-subtitle .account-state {
+  flex: none;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.account-subtitle .account-state::after {
+  content: "·";
+}
+
+.account-detail {
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-state {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.account-state[data-state="registered"] {
+  color: var(--call-ink);
+}
+.account-state[data-state="failed"] {
+  color: var(--danger);
+}
+.account-state[data-state="registering"] {
+  color: var(--warn);
+}
+
+.account-selected {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Add is a row of the list it grows, in the accent colour a settings list
+   uses for plain actions: no separate button chrome. */
+.add-account-row {
+  display: flex;
+  width: 100%;
+  margin: 0 calc(var(--gap-4) * -1);
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.add-account-row::part(base) {
+  flex: 1;
+  justify-content: flex-start;
+  gap: var(--gap-2);
+  padding: var(--gap-2) var(--gap-4);
+  background: transparent;
+  font-weight: 600;
+}
+
+.add-account-row:hover {
+  color: var(--accent-ink);
+}
+
+.add-account-row svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+/* The enable switch heads the editor, where the account it governs is on
+   screen, instead of a text button competing on every list row. The switch
+   itself is Web Awesome's wa-switch: track and knob alignment is the
+   library's problem now, solved once upstream. */
+.account-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gap-3);
+  padding-bottom: var(--gap-3);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+/* Library fields stack like the native labels they replaced. */
+.card wa-input,
+.card wa-select {
+  display: block;
+  margin-bottom: var(--gap-3);
+}
+
+/* Full-width WA button (codec/forwarding saves): the host stretches, its
+   internal base button fills it. */
+.wa-wide-btn {
+  display: flex;
+}
+
+.wa-wide-btn::part(base) {
+  flex: 1;
+}
+
+/* Rarely touched fields under one disclosure row. Native details: the
+   browser owns open/close and keyboard access, no state to keep. */
+/* No top margin: the password field's own bottom margin already spaces
+   the summary from the field above it. */
+
+/* Block, not flex: WebKit drops the native toggle when summary is flex. */
+.account-advanced summary {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Both disclosures (the editor itself and its Avancé subset) share the
+   marker handling and chevron; colour/size stay with each title. */
+.account-advanced summary,
+.account-editor > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-advanced summary::-webkit-details-marker,
+.account-editor > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-advanced summary::before,
+.account-editor > summary::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: var(--gap-2);
+  vertical-align: middle;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 6px solid var(--accent);
+  transition: transform .15s ease;
+}
+
+.account-advanced[open] summary::before,
+.account-editor[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.account-editor:not([open]) > summary {
+  margin-bottom: 0;
+}
+
+.account-advanced wa-input:first-of-type {
+  margin-top: var(--gap-2);
+}
+
+/* The selected line's editor, inside the Comptes card under a divider: one
+   card an account is chosen in and edited in, instead of a list card and a
+   separate form card whose relation the reader had to infer. */
+.account-editor {
+  margin-top: var(--gap-3);
+  padding-top: var(--gap-3);
+  border-top: 1px solid var(--border);
+}
+
+.account-editor-title {
+  margin: 0 0 var(--gap-3);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.account-form-actions {
+  justify-content: flex-end;
+  margin-top: var(--gap-2);
+}
+
+/* Delete lives at the editor's foot, bottom-left, where a destructive act
+   belongs: reachable for the open account, absent from every list row. */
+.btn-delete-account {
+  margin-right: auto;
+}
+
+/* --- banner ------------------------------------------------------------- */
+
+#banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+  max-width: 520px;
+  margin: 0 auto var(--gap-3);
+  padding: 10px var(--gap-3);
+  border: 1px solid var(--accent-soft);
+  border-radius: var(--radius-sm);
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#banner-text {
+  flex: 1;
+  user-select: text;
+}
+
+.banner-close {
+  color: inherit;
+}
+
+.banner-close::part(base) {
+  padding: 0;
+  background: transparent;
+}
+
+.banner-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The journal. Its rows are not buttons: nothing happens when you click one,
+   which is what `.row` is for and why these are their own class. */
+.journal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px var(--gap-3);
+  margin: 0 calc(var(--gap-3) * -1);
+  border-bottom: 1px solid var(--border);
+}
+
+.journal-row:last-child {
+  border-bottom: 0;
+}
+
+.journal-time {
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-text {
+  min-width: 0;
+  color: var(--text);
+  user-select: text;
+}
+
+.journal-row.failed .journal-text {
+  color: var(--danger);
+}
+
+/* The live call numbers used to sit inside the card, between the controls and
+   End, so opening them pushed End down. They live under the card now, pinned
+   to the bottom of the call screen and out of the layout flow: opening them
+   moves nothing (call-diagnostics spec), and the keypad still closes them
+   because the two would overlap. */
+#view-call {
+  position: relative;
+}
+
+/* With the panel open the card is what must leave room for it, so it tightens
+   the way it does for the keypad. At the minimum window height this is what
+   keeps the first row of numbers off Raccrocher. */
+#view-call.diag-open .call-card {
+  gap: var(--gap-2);
+  padding: var(--gap-4);
+}
+
+.diag {
+  position: absolute;
+  inset: auto 0 0 0;
+  max-height: 45%;
+  overflow-y: auto;
+}
+
+.diag-rows {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--gap-1) var(--gap-3);
+  width: 100%;
+}
+
+.diag-row {
+  display: contents;
+}
+
+.diag-label {
+  color: var(--text-3);
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.diag-value {
+  color: var(--text);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}

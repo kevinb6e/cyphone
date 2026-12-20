@@ -1,0 +1,85 @@
+id: io.github.kevinb6e.Cyphone
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: cyphone
+
+finish-args:
+  # SIP signalling, RTP, STUN and TURN all leave the sandbox.
+  - --share=network
+  # Microphone, speaker and the ring tone.
+  - --socket=pulseaudio
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # The tray icon lives behind StatusNotifier; without this the app still
+  # runs, it just has no tray.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # The SIP password is kept in the session keyring, not on disk.
+  - --talk-name=org.freedesktop.secrets
+  # baresip's share dir holds the ring tone, and the shell's own ringtone
+  # loader reads the same directory. Both come from the build tree, which does
+  # not exist at run time, so the paths are handed in here.
+  - --env=BARESIP_SHARE_DIR=/app/share/cyphone
+  - --env=APP_RESOURCE_DIR=/app/share/cyphone
+
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node20
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node20/bin
+  env:
+    CARGO_HOME: /run/build/cyphone/cargo
+    npm_config_cache: /run/build/cyphone/flatpak-node/npm-cache
+    npm_config_offline: 'true'
+    # Sources the manifest declares, because the build cannot download them.
+    LIBRE_SRC_DIR: /run/build/cyphone/vendored/re-4.11.0
+    BARESIP_SRC_DIR: /run/build/cyphone/vendored/baresip-4.11.0
+
+modules:
+  - name: cyphone
+    buildsystem: simple
+    build-commands:
+      # Crates come from the vendored tree, never from crates.io: the sandbox
+      # has no network.
+      - mkdir -p .cargo
+      - printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "cargo/vendor"\n' > .cargo/config.toml
+      - cd app && npm ci --offline
+      - cd app && npm run build
+      # `cargo build`, not `tauri build`: the bundler would produce a deb we
+      # then unpack, and this install is flatter than that. `custom-protocol`
+      # is what `tauri build` adds: without it the tauri crate compiles in
+      # `dev` mode, the webview loads build.devUrl (http://localhost:1420)
+      # instead of the embedded frontend, and the app dies with
+      # "Could not connect to localhost" when no dev server runs.
+      - cargo build --release --offline -p cyphone --features tauri/custom-protocol
+      - install -Dm755 target/release/cyphone /app/bin/cyphone
+      # ring.wav serves both baresip's menu module and the shell's own
+      # ringtone, which is why the two env vars point here.
+      - install -Dm644 app/src-tauri/res/ring.wav /app/share/cyphone/ring.wav
+      - install -Dm644 flatpak/io.github.kevinb6e.Cyphone.desktop /app/share/applications/io.github.kevinb6e.Cyphone.desktop
+      - install -Dm644 flatpak/io.github.kevinb6e.Cyphone.metainfo.xml /app/share/metainfo/io.github.kevinb6e.Cyphone.metainfo.xml
+      - install -Dm644 flatpak/icons/hicolor/256x256/apps/io.github.kevinb6e.Cyphone.png /app/share/icons/hicolor/256x256/apps/io.github.kevinb6e.Cyphone.png
+      - install -Dm644 flatpak/icons/hicolor/512x512/apps/io.github.kevinb6e.Cyphone.png /app/share/icons/hicolor/512x512/apps/io.github.kevinb6e.Cyphone.png
+    sources:
+      # Tag, not branch: a Flathub build must name a commit.
+      - type: git
+        url: https://github.com/kevinb6e/softphone.git
+        tag: v0.1.0
+      # flatpak-builder unpacks these before the build starts, so the build
+      # script never reaches for GitHub. strip-components 0 keeps the
+      # `re-4.11.0/` prefix the build script checks for.
+      - type: archive
+        url: https://github.com/baresip/re/archive/refs/tags/v4.11.0.tar.gz
+        sha256: 2a8cbf13719618d879464617512a80fe2c13fe63cd5461cf01a195fbe46b3ca4
+        dest: vendored
+        strip-components: 0
+      - type: archive
+        url: https://github.com/baresip/baresip/archive/refs/tags/v4.11.0.tar.gz
+        sha256: e170ad5857994dfed0c84c4c04eb904fa410f3ec2d5a6c789b50b3fda47ba98c
+        dest: vendored
+        strip-components: 0
+      - cargo-sources.json
+      - node-sources.json

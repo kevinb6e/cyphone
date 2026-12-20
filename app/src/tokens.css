@@ -1,0 +1,66 @@
+/* Design tokens, sourced from the Web Awesome theme (default theme, bright
+ * palette — see main.ts imports and the wa-palette-bright class on <html>).
+ *
+ * WA semantic variables are the source of truth; these names only alias them
+ * so the app's own CSS reads one short vocabulary. Dark mode flips through
+ * WA's .wa-dark class (toggled from main.ts on the color-scheme media query),
+ * not through a media block here — one flip mechanism for library and app.
+ *
+ * This file remains the only place besides WA's own stylesheets where colour
+ * values are chosen indirectly, and `tokens.test.ts` still fails the build
+ * when a hex value appears in any other stylesheet.
+ */
+
+:root {
+  /* surfaces, page outwards */
+  --bg: var(--wa-color-neutral-fill-quiet);
+  --surface: var(--wa-color-surface-default);
+  --surface-2: var(--wa-color-surface-lowered);
+  --surface-3: var(--wa-color-neutral-fill-normal);
+  --border: var(--wa-color-surface-border);
+
+  /* type */
+  --text: var(--wa-color-text-normal);
+  --text-2: var(--wa-color-text-quiet);
+  --text-3: var(--wa-color-neutral-50);
+
+  /* action: the loud (solid) brand step, so custom discs and text match the
+     WA accent buttons */
+  --accent: var(--wa-color-brand-fill-loud);
+  --accent-ink: var(--wa-color-brand-on-quiet);
+  --accent-soft: var(--wa-color-brand-fill-quiet);
+  --accent-wash: var(--wa-color-brand-fill-quiet);
+
+  /* the call button green tracks WA success */
+  --call: var(--wa-color-success-fill-loud);
+  --call-ink: var(--wa-color-success-border-normal);
+
+  --danger: var(--wa-color-danger-fill-loud);
+  --warn: var(--wa-color-warning-fill-loud);
+
+  --ring: var(--wa-color-focus);
+  --on-accent: var(--wa-color-brand-on-loud);
+
+  /* shape follows the WA radius scale */
+  --radius: var(--wa-border-radius-l);
+  --radius-sm: var(--wa-border-radius-m);
+  --radius-pill: var(--wa-border-radius-pill);
+
+  /* spacing, from the Open Props sizes scale rather than from hex picking */
+  --gap-1: var(--size-1);
+  --gap-2: var(--size-2);
+  --gap-3: var(--size-3);
+  --gap-4: var(--size-4);
+  --gap-5: var(--size-5);
+
+  /* The five Open Props size steps these gaps use, copied verbatim from
+     node_modules/open-props/sizes.min.css (MIT) so the package could go. */
+  --size-1: .25rem;
+  --size-2: .5rem;
+  --size-3: 1rem;
+  --size-4: 1.25rem;
+  --size-5: 1.5rem;
+
+  --topbar-h: 48px;
+  --tabbar-h: 56px;
+}

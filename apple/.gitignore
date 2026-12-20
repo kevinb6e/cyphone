@@ -1,0 +1,6 @@
+.build/
+Sources/SoftphoneFFI/lib/
+# Xcode user state (project itself is generated + committed).
+xcuserdata/
+*.xcuserstate
+DerivedData/

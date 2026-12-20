@@ -1,0 +1,635 @@
+<title>Softphone UX Draft</title>
+<style>
+  :root {
+    --bg: #f2f3f5;
+    --bg-raise: #ffffff;
+    --bg-secondary: #e3e5e8;
+    --border: #d3d6db;
+    --border-row: rgba(0,0,0,0.08);
+    --text: #060607;
+    --text-dim: #4e5058;
+    --text-faint: rgba(78,80,88,0.4);
+    --accent: #5865f2;
+    --accent-light: rgba(88,101,242,0.08);
+    --call: #23a55a;
+    --danger: #da373c;
+    --warn: #f0b232;
+    --header-from: #5865f2;
+    --header-to: #4752c4;
+    --header-text: #ffffff;
+    --header-dim: rgba(255,255,255,0.75);
+    --tab-bg: rgba(242,243,245,0.94);
+    --tab-border: rgba(0,0,0,0.06);
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.07);
+    --radius: 10px;
+    --call-bg: #1e1f22;
+    --call-text: #f2f3f5;
+    --call-dim: rgba(242,243,245,0.6);
+    --call-ctrl: rgba(255,255,255,0.1);
+    --page-bg: #e3e5e8;
+    --page-card: #ffffff;
+    --page-dim: #80848e;
+    --page-border: #d3d6db;
+    --page-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #313338;
+      --bg-raise: #2b2d31;
+      --bg-secondary: #1e1f22;
+      --border: #3f4147;
+      --border-row: rgba(255,255,255,0.06);
+      --text: #f2f3f5;
+      --text-dim: #b5bac1;
+      --text-faint: rgba(181,186,193,0.35);
+      --accent: #5865f2;
+      --accent-light: rgba(88,101,242,0.15);
+      --call: #23a55a;
+      --danger: #da373c;
+      --warn: #f0b232;
+      --header-from: #5865f2;
+      --header-to: #4752c4;
+      --header-text: #ffffff;
+      --header-dim: rgba(255,255,255,0.65);
+      --tab-bg: rgba(43,45,49,0.94);
+      --tab-border: rgba(255,255,255,0.06);
+      --shadow: 0 1px 3px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.3);
+      --call-bg: #111214;
+      --call-ctrl: rgba(255,255,255,0.12);
+      --page-bg: #1e1f22;
+      --page-card: #2b2d31;
+      --page-dim: #949ba4;
+      --page-border: #3f4147;
+      --page-shadow: 0 1px 3px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #313338;
+    --bg-raise: #2b2d31;
+    --bg-secondary: #1e1f22;
+    --border: #3f4147;
+    --border-row: rgba(255,255,255,0.06);
+    --text: #f2f3f5;
+    --text-dim: #b5bac1;
+    --text-faint: rgba(181,186,193,0.35);
+    --accent: #5865f2;
+    --accent-light: rgba(88,101,242,0.15);
+    --call: #23a55a;
+    --danger: #da373c;
+    --warn: #f0b232;
+    --header-from: #5865f2;
+    --header-to: #4752c4;
+    --header-text: #ffffff;
+    --header-dim: rgba(255,255,255,0.65);
+    --tab-bg: rgba(43,45,49,0.94);
+    --tab-border: rgba(255,255,255,0.06);
+    --shadow: 0 1px 3px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.3);
+    --call-bg: #111214;
+    --call-ctrl: rgba(255,255,255,0.12);
+    --page-bg: #1e1f22;
+    --page-card: #2b2d31;
+    --page-dim: #949ba4;
+    --page-border: #3f4147;
+    --page-shadow: 0 1px 3px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--page-bg);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 20px 56px;
+  }
+
+  .page-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+  .page-sub { font-size: 13px; color: var(--page-dim); text-align: center; max-width: 480px; margin-top: -12px; }
+
+  /* Screen selector */
+  .controls { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  .ctrl-btn {
+    font: inherit; font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border: 1px solid var(--page-border);
+    border-radius: 999px; background: var(--page-card);
+    color: var(--page-dim); cursor: pointer; transition: all 100ms;
+  }
+  .ctrl-btn:hover, .ctrl-btn.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  /* Phone frame */
+  .phone-row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .phone-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+
+  .frame {
+    width: 340px; height: 520px;
+    background: var(--bg);
+    border-radius: 12px; border: 1px solid var(--page-border);
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: var(--page-shadow);
+  }
+
+  /* Titlebar */
+  .titlebar {
+    height: 28px; flex-shrink: 0;
+    display: flex; align-items: center;
+    padding: 0 14px; padding-top: 8px;
+    background: linear-gradient(135deg, var(--header-from), var(--header-to));
+  }
+  .titlebar.dark { background: var(--call-bg); }
+  .tl-row { display: flex; gap: 6px; }
+  .tl { width: 12px; height: 12px; border-radius: 50%; }
+  .tl-c { background: #ff5f57; }
+  .tl-m { background: #febc2e; }
+  .tl-x { background: #28c840; }
+
+  /* Header bar */
+  .header-bar {
+    background: linear-gradient(135deg, var(--header-from), var(--header-to));
+    padding: 8px 16px 16px;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .h-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: var(--header-text);
+    flex-shrink: 0; border: 2px solid rgba(255,255,255,0.3);
+  }
+  .h-info { flex: 1; }
+  .h-name { font-size: 15px; font-weight: 600; color: var(--header-text); line-height: 1.2; }
+  .h-status { font-size: 11.5px; color: var(--header-dim); display: flex; align-items: center; gap: 5px; }
+  .h-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .h-dot-g { background: var(--call); box-shadow: 0 0 4px rgba(35,165,90,0.5); }
+  .h-extra { display: flex; gap: 6px; }
+  .h-btn {
+    border: none; background: rgba(255,255,255,0.15); cursor: pointer;
+    padding: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  }
+  .h-btn:hover { background: rgba(255,255,255,0.25); }
+  .h-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+  /* Content */
+  .content {
+    flex: 1; overflow-y: auto; padding: 0 16px;
+    display: flex; flex-direction: column;
+  }
+  .content-center {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; padding: 20px 0;
+  }
+
+  /* Input */
+  .dial-input {
+    width: 100%; font-size: 20px; font-weight: 300;
+    text-align: center; color: var(--text);
+    background: var(--bg-raise); border: 1px solid var(--border);
+    border-radius: 24px; padding: 10px 16px;
+    font-family: inherit; outline: none;
+    letter-spacing: 0.02em; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .dial-input::placeholder { color: var(--text-faint); font-weight: 300; }
+  .dial-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(88,101,242,0.25); }
+
+  /* Dialpad */
+  .pad {
+    display: grid; grid-template-columns: repeat(3, 68px);
+    gap: 10px; justify-content: center;
+  }
+  .key {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: var(--bg-raise); border: 1px solid var(--border);
+    font-size: 24px; font-weight: 300; color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1; font-family: inherit; cursor: pointer; transition: background 80ms;
+  }
+  .key:active { background: var(--bg-secondary); }
+  .key-sub { font-size: 8px; font-weight: 600; letter-spacing: 0.14em; color: var(--text-dim); margin-top: 1px; }
+
+  /* Call button */
+  .call-btn {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--call); border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; margin-top: 8px; margin-bottom: 4px;
+    transition: transform 100ms, box-shadow 120ms;
+    box-shadow: 0 2px 8px rgba(35,165,90,0.3);
+  }
+  .call-btn:hover { box-shadow: 0 3px 12px rgba(35,165,90,0.4); }
+  .call-btn:active { transform: scale(0.93); }
+  .call-btn svg { width: 26px; height: 26px; fill: #fff; }
+
+  /* Tab bar */
+  .tab-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 0.5px solid var(--tab-border);
+    background: var(--tab-bg);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    padding: 6px 0 12px; flex-shrink: 0;
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-size: 10px; font-weight: 500; color: var(--text-faint);
+    cursor: pointer; border: none; background: none;
+    padding: 2px 0; font-family: inherit;
+  }
+  .tab.active { color: var(--accent); }
+  .tab svg { width: 22px; height: 22px; fill: currentColor; }
+
+  /* === RECENTS === */
+  .group-label {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    padding: 14px 0 6px;
+  }
+  .group-label:first-child { padding-top: 8px; }
+  .recent-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 0; border-bottom: 0.5px solid var(--border-row); cursor: pointer;
+  }
+  .r-av {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--bg-secondary); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: var(--text-dim); flex-shrink: 0;
+  }
+  .r-info { flex: 1; min-width: 0; }
+  .r-name { font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-name.missed { color: var(--danger); }
+  .r-detail { font-size: 13px; color: var(--text-dim); display: flex; align-items: center; gap: 4px; }
+  .r-meta { text-align: right; flex-shrink: 0; }
+  .r-time { font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .r-dur { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  .dir-icon { display: inline-flex; width: 14px; height: 14px; }
+  .dir-icon svg { width: 14px; height: 14px; }
+
+  /* === CONTACTS === */
+  .search-bar { position: relative; margin-bottom: 6px; }
+  .search-bar svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; fill: var(--text-faint); }
+  .search-input {
+    width: 100%; font-size: 15px; color: var(--text);
+    background: var(--bg-secondary); border: none; border-radius: 10px;
+    padding: 9px 10px 9px 32px; font-family: inherit; outline: none;
+  }
+  .search-input::placeholder { color: var(--text-faint); }
+  .search-input:focus { box-shadow: 0 0 0 2px rgba(88,101,242,0.25); }
+
+  .section-letter { font-size: 13px; font-weight: 700; color: var(--accent); padding: 12px 0 4px; }
+  .contact-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 0; border-bottom: 0.5px solid var(--border-row); cursor: pointer;
+  }
+  .c-av {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--bg-secondary); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--text-dim); flex-shrink: 0;
+  }
+  .c-name { font-size: 15px; color: var(--text); flex: 1; }
+  .c-num { font-size: 13px; color: var(--text-faint); }
+
+  /* === SETTINGS === */
+  .settings-scroll {
+    flex: 1; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 18px; padding: 12px 0 16px;
+  }
+  .profile-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; background: var(--bg-raise);
+    border-radius: 12px; box-shadow: var(--shadow);
+  }
+  .p-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 600; flex-shrink: 0;
+  }
+  .p-info { flex: 1; }
+  .p-name { font-size: 17px; font-weight: 600; color: var(--text); }
+  .p-detail { font-size: 13px; color: var(--text-dim); }
+  .chevron { width: 14px; height: 14px; fill: var(--text-faint); flex-shrink: 0; }
+
+  .s-group { display: flex; flex-direction: column; }
+  .s-group-label { font-size: 13px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.02em; padding: 0 0 6px; }
+  .s-card { background: var(--bg-raise); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .s-row {
+    display: flex; align-items: center; padding: 11px 14px;
+    border-bottom: 0.5px solid var(--border-row); gap: 10px; min-height: 44px;
+  }
+  .s-row:last-child { border-bottom: none; }
+  .s-row-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .s-row-icon svg { width: 16px; height: 16px; fill: #fff; }
+  .s-row-label { font-size: 15px; color: var(--text); flex: 1; }
+  .s-row-value { font-size: 15px; color: var(--text-dim); }
+  .s-footer { font-size: 12px; color: var(--text-dim); padding: 6px 0 0; line-height: 1.4; }
+
+  .toggle {
+    width: 42px; height: 26px; border-radius: 13px;
+    background: var(--bg-secondary); position: relative;
+    flex-shrink: 0; cursor: pointer; border: none;
+  }
+  .toggle::after {
+    content: ''; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; position: absolute; top: 2px; left: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 120ms;
+  }
+  .toggle.on { background: var(--call); }
+  .toggle.on::after { transform: translateX(16px); }
+
+  /* === INCOMING CALL === */
+  .incoming-screen {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    background: var(--call-bg); margin: 0 -16px; padding: 24px 20px;
+  }
+  .inc-label { font-size: 14px; color: var(--call-dim); }
+  .caller-big { font-size: 28px; font-weight: 300; color: var(--call-text); letter-spacing: -0.01em; }
+  .caller-sub { font-size: 15px; color: var(--call-dim); margin-top: -8px; }
+  .inc-actions { display: flex; gap: 48px; margin-top: 24px; }
+  .inc-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; border: none; background: none; font-family: inherit;
+  }
+  .inc-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .inc-circle svg { width: 30px; height: 30px; fill: #fff; }
+  .inc-circle.green { background: var(--call); }
+  .inc-circle.red { background: var(--danger); }
+  .inc-btn-label { font-size: 13px; color: var(--call-dim); }
+
+  /* === ACTIVE CALL === */
+  .call-screen {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    background: var(--call-bg); margin: 0 -16px; padding: 24px 24px;
+  }
+  .call-name { font-size: 28px; font-weight: 300; color: var(--call-text); letter-spacing: -0.01em; }
+  .call-timer { font-size: 15px; color: var(--call-dim); font-variant-numeric: tabular-nums; }
+  .call-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; width: 100%; max-width: 260px; margin: 20px 0 12px;
+  }
+  .ctrl {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; border: none; background: none; font-family: inherit; padding: 0;
+  }
+  .ctrl-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--call-ctrl);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 100ms;
+  }
+  .ctrl-circle svg { width: 24px; height: 24px; fill: #fff; }
+  .ctrl:hover .ctrl-circle { background: rgba(255,255,255,0.2); }
+  .ctrl.active .ctrl-circle { background: #fff; }
+  .ctrl.active .ctrl-circle svg { fill: var(--call-bg); }
+  .ctrl.dimmed { opacity: 0.3; pointer-events: none; }
+  .ctrl-name { font-size: 11px; color: var(--call-dim); font-weight: 500; }
+  .hangup-btn {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--danger); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 8px; transition: transform 100ms;
+  }
+  .hangup-btn:active { transform: scale(0.92); }
+  .hangup-btn svg { width: 30px; height: 30px; fill: #fff; transform: rotate(135deg); }
+
+  /* Notes */
+  .notes { max-width: 680px; width: 100%; display: flex; flex-direction: column; gap: 16px; }
+  .note { background: var(--page-card); border-radius: 10px; padding: 18px; box-shadow: var(--page-shadow); }
+  .note h2 { font-size: 14px; font-weight: 700; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 0.5px solid var(--page-border); }
+  .note h3 { font-size: 13px; font-weight: 600; color: var(--accent); margin: 8px 0 3px; }
+  .note li { font-size: 13px; color: var(--page-dim); line-height: 1.6; }
+  .note ul { padding-left: 16px; }
+  .note code { font-size: 12px; background: var(--page-bg); padding: 1px 4px; border-radius: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+
+<svg hidden><defs>
+  <symbol id="i-keypad" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="12" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/></symbol>
+  <symbol id="i-recents" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></symbol>
+  <symbol id="i-contacts" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></symbol>
+  <symbol id="i-hold" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M18 8l4 4-4 4v-3H2v-2h16V8zM6 16l-4-4 4-4v3h16v2H6v3z"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+</defs></svg>
+
+<h1 class="page-title">Softphone — Full UI/UX Draft</h1>
+<p class="page-sub">All 6 screens. Discord palette (Blurple #5865F2), Skype-style header, circular keys, dark call screens.</p>
+
+<div class="controls" id="ctrls">
+  <button class="ctrl-btn active" data-s="keypad">Keypad</button>
+  <button class="ctrl-btn" data-s="recents">Recents</button>
+  <button class="ctrl-btn" data-s="contacts">Contacts</button>
+  <button class="ctrl-btn" data-s="settings">Settings</button>
+  <button class="ctrl-btn" data-s="incoming">Incoming</button>
+  <button class="ctrl-btn" data-s="active">Active Call</button>
+  <button class="ctrl-btn" data-s="all">All Screens</button>
+</div>
+
+<div id="single-view"><div class="frame" id="phone-single"></div></div>
+<div class="phone-row" id="all-view" style="display:none"></div>
+
+<div class="notes">
+  <div class="note">
+    <h2>Design Spec</h2>
+    <h3>Palette — Discord</h3>
+    <ul>
+      <li>Blurple <code>#5865f2</code> accent + header gradient</li>
+      <li>Green <code>#23a55a</code> call + online status</li>
+      <li>Red <code>#da373c</code> danger/hangup/decline</li>
+      <li>Light bg <code>#f2f3f5</code>, dark bg <code>#313338</code></li>
+    </ul>
+    <h3>Call Screens</h3>
+    <ul>
+      <li>Dark background, no tab bar, full-window immersion</li>
+      <li>Incoming: name + number + Decline/Answer circles</li>
+      <li>Active: 3x2 control grid, large red hangup</li>
+      <li>Transfer + Add Call dimmed (future)</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const SUBS = {1:'',2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ','*':'',0:'+','#':''};
+const KEYS = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+
+function tl() { return `<div class="tl-row"><div class="tl tl-c"></div><div class="tl tl-m"></div><div class="tl tl-x"></div></div>`; }
+function header(extra) {
+  return `<div class="titlebar">${tl()}</div>
+  <div class="header-bar">
+    <div class="h-avatar">KB</div>
+    <div class="h-info"><div class="h-name">Alice Martin</div><div class="h-status"><span class="h-dot h-dot-g"></span> Registered</div></div>
+    ${extra||''}
+  </div>`;
+}
+function darkTitlebar() { return `<div class="titlebar dark">${tl()}</div>`; }
+function tabBar(active) {
+  const tabs = [{id:'keypad',icon:'i-keypad',l:'Keypad'},{id:'recents',icon:'i-recents',l:'Recents'},{id:'contacts',icon:'i-contacts',l:'Contacts'},{id:'settings',icon:'i-settings',l:'Settings'}];
+  return `<div class="tab-bar">${tabs.map(t=>`<button class="tab${t.id===active?' active':''}" data-tab="${t.id}"><svg><use href="#${t.icon}"/></svg>${t.l}</button>`).join('')}</div>`;
+}
+function pad() {
+  return `<div class="pad">${KEYS.map(k=>`<button class="key">${k}${SUBS[k]?`<span class="key-sub">${SUBS[k]}</span>`:''}</button>`).join('')}</div>`;
+}
+function recent(name,num,dir,time,dur) {
+  const ini = name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  const miss = dir==='miss';
+  const arrows = {
+    out:`<span class="dir-icon"><svg viewBox="0 0 16 16"><path d="M3 8h8.5L8 4.5 9.4 3 15 8.5 9.4 14 8 12.5 11.5 9H3z" fill="var(--call)"/></svg></span>`,
+    'in':`<span class="dir-icon"><svg viewBox="0 0 16 16"><path d="M13 8H4.5L8 4.5 6.6 3 1 8.5 6.6 14 8 12.5 4.5 9H13z" fill="var(--accent)"/></svg></span>`,
+    miss:`<span class="dir-icon"><svg viewBox="0 0 16 16"><path d="M13 8H4.5L8 4.5 6.6 3 1 8.5 6.6 14 8 12.5 4.5 9H13z" fill="var(--danger)"/></svg></span>`
+  };
+  const lbl = {out:'Outgoing','in':'Incoming',miss:'Missed'};
+  return `<div class="recent-row"><div class="r-av">${ini}</div><div class="r-info"><div class="r-name${miss?' missed':''}">${name}</div><div class="r-detail">${arrows[dir]} ${lbl[dir]}</div></div><div class="r-meta"><div class="r-time">${time}</div>${dur?`<div class="r-dur">${dur}</div>`:''}</div></div>`;
+}
+function contact(name,num,ini) {
+  return `<div class="contact-row"><div class="c-av">${ini}</div><div class="c-name">${name}</div><div class="c-num">${num}</div></div>`;
+}
+function sRow(color,icon,label,value) {
+  return `<div class="s-row"><div class="s-row-icon" style="background:${color}"><svg><use href="#${icon}"/></svg></div><div class="s-row-label">${label}</div><div class="s-row-value">${value}</div><svg class="chevron"><use href="#i-chevron"/></svg></div>`;
+}
+function ctrl(icon,label,dimmed) {
+  return `<button class="ctrl${dimmed?' dimmed':''}"><div class="ctrl-circle"><svg><use href="#${icon}"/></svg></div><span class="ctrl-name">${label}</span></button>`;
+}
+
+const SCREENS = {
+  keypad: () => `${header()}<div class="content"><div class="content-center">
+    <input class="dial-input" placeholder="Number or SIP address" readonly />
+    ${pad()}
+    <button class="call-btn"><svg><use href="#i-phone"/></svg></button>
+  </div></div>${tabBar('keypad')}`,
+
+  recents: () => `${header()}<div class="content">
+    <div class="group-label">Today</div>
+    ${recent('Alice Martin','alice@pbx.lan','out','14:32','3:45')}
+    ${recent('Bob Chen','1002@pbx.lan','in','12:18','1:22')}
+    ${recent('Support Line','+1 800 555 0123','miss','10:05','')}
+    <div class="group-label">Yesterday</div>
+    ${recent('Alice Martin','alice@pbx.lan','out','17:44','8:12')}
+    ${recent('Carol Davis','1004@pbx.lan','in','15:30','0:48')}
+    ${recent('Unknown','1099@pbx.lan','miss','09:15','')}
+    <div class="group-label">Sep 1</div>
+    ${recent('David Kim','1005@pbx.lan','out','16:22','12:03')}
+  </div>${tabBar('recents')}`,
+
+  contacts: () => `${header(`<div class="h-extra"><button class="h-btn"><svg><use href="#i-add"/></svg></button></div>`)}
+  <div class="content">
+    <div class="search-bar" style="margin-top:8px"><svg><use href="#i-search"/></svg><input class="search-input" placeholder="Search contacts" readonly /></div>
+    <div class="section-letter" style="padding-top:14px">A</div>${contact('Alice Martin','alice@pbx.lan','AM')}
+    <div class="section-letter">B</div>${contact('Bob Chen','1002@pbx.lan','BC')}
+    <div class="section-letter">C</div>${contact('Carol Davis','1004@pbx.lan','CD')}
+    <div class="section-letter">D</div>${contact('David Kim','1005@pbx.lan','DK')}
+    <div class="section-letter">E</div>${contact('Eve Wang','1006@pbx.lan','EW')}
+  </div>${tabBar('contacts')}`,
+
+  settings: () => `${header()}<div class="content"><div class="settings-scroll">
+    <div class="profile-card">
+      <div class="p-avatar">KB</div>
+      <div class="p-info"><div class="p-name">Alice Martin</div><div class="p-detail">alice@pbx.lan · Registered</div></div>
+      <svg class="chevron"><use href="#i-chevron"/></svg>
+    </div>
+    <div class="s-group"><div class="s-group-label">Account</div><div class="s-card">
+      ${sRow('#5865f2','i-server','SIP Server','sip.pbx.lan')}
+      ${sRow('#4752c4','i-lock','Transport','TLS')}
+      ${sRow('#f0b232','i-info','STUN Server','None')}
+    </div></div>
+    <div class="s-group"><div class="s-group-label">Sound</div><div class="s-card">
+      ${sRow('#da373c','i-mute','Input','MacBook Pro Mic')}
+      ${sRow('#23a55a','i-speaker','Output','MacBook Pro')}
+    </div></div>
+    <div class="s-group"><div class="s-group-label">Preferences</div><div class="s-card">
+      <div class="s-row"><div class="s-row-label">Start at login</div><div class="toggle on"></div></div>
+      <div class="s-row"><div class="s-row-label">Notifications</div><div class="toggle on"></div></div>
+    </div></div>
+    <div class="s-group"><div class="s-card"><div class="s-row" style="justify-content:center"><span style="color:var(--danger);font-size:15px">Delete Account</span></div></div>
+      <div class="s-footer">Password stored in your OS keychain.</div>
+    </div>
+  </div></div>${tabBar('settings')}`,
+
+  incoming: () => `${darkTitlebar()}<div class="content" style="padding:0"><div class="incoming-screen">
+    <span class="inc-label">Incoming Call</span>
+    <span class="caller-big">Alice Martin</span>
+    <span class="caller-sub">alice@pbx.lan</span>
+    <div class="inc-actions">
+      <button class="inc-btn"><div class="inc-circle red"><svg style="transform:rotate(135deg)"><use href="#i-phone"/></svg></div><span class="inc-btn-label">Decline</span></button>
+      <button class="inc-btn"><div class="inc-circle green"><svg><use href="#i-phone"/></svg></div><span class="inc-btn-label">Answer</span></button>
+    </div>
+  </div></div>`,
+
+  active: () => `${darkTitlebar()}<div class="content" style="padding:0"><div class="call-screen">
+    <span class="call-name">Alice Martin</span>
+    <span class="call-timer">03:45</span>
+    <div class="call-grid">
+      ${ctrl('i-mute','Mute')}${ctrl('i-hold','Hold')}${ctrl('i-keypad','Keypad')}
+      ${ctrl('i-transfer','Transfer',true)}${ctrl('i-speaker','Audio')}${ctrl('i-add','Add Call',true)}
+    </div>
+    <button class="hangup-btn"><svg><use href="#i-phone"/></svg></button>
+  </div></div>`
+};
+
+function renderScreen(el, id) {
+  el.innerHTML = SCREENS[id]();
+  el.querySelectorAll('.tab[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      renderScreen(el, tab);
+      if (el.id === 'phone-single') {
+        document.querySelectorAll('#ctrls .ctrl-btn').forEach(b =>
+          b.classList.toggle('active', b.dataset.s === tab)
+        );
+      }
+    });
+  });
+}
+
+const allIds = ['keypad','recents','contacts','settings','incoming','active'];
+const allLabels = ['Keypad','Recents','Contacts','Settings','Incoming','Active Call'];
+
+document.querySelectorAll('#ctrls .ctrl-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#ctrls .ctrl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const s = btn.dataset.s;
+    if (s === 'all') {
+      document.getElementById('single-view').style.display = 'none';
+      const allView = document.getElementById('all-view');
+      allView.style.display = 'flex';
+      allView.innerHTML = allIds.map((id,i) =>
+        `<div class="phone-col"><div class="phone-lbl">${allLabels[i]}</div><div class="frame" id="phone-${id}"></div></div>`
+      ).join('');
+      allIds.forEach(id => renderScreen(document.getElementById('phone-'+id), id));
+    } else {
+      document.getElementById('single-view').style.display = 'block';
+      document.getElementById('all-view').style.display = 'none';
+      renderScreen(document.getElementById('phone-single'), s);
+    }
+  });
+});
+
+renderScreen(document.getElementById('phone-single'), 'keypad');
+</script>

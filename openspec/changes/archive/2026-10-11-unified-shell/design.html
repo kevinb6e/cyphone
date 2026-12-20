@@ -1,0 +1,856 @@
+<title>Softphone Interface Design</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Screen-by-screen design for the unified shell, drawn in the app's own
+   tokens (app/src/styles.css): flat Discord surfaces, no shadows, one accent.
+
+   v3, after review. The phone frames are unchanged. The desktop window is
+   rebuilt on GNOME Calls: a real title bar, flat keypad keys, no letters.
+   Decision 2 was re-confirmed, so the bottom tab bar stays at every width —
+   the title-bar switcher v2 drew is gone, and the switcher CSS with it; the
+   desktop frames now use the same .tabs block as the phone ones. The wide
+   frames keep their two panes. A fourth
+   section proposes the unified-communications furniture of Communicator GO
+   and Yeastar Linkus, with what the core can back marked per feature.
+
+   Frames are pictures of the app, so they carry fixed colors — a screenshot
+   does not re-theme with the page. */
+:root {
+  --bg: #f6f6f8; --surface: #ffffff; --surface-2: #eceef1;
+  --fg: #14151a; --muted: #5b5e66; --line: #dfe1e6;
+  --accent: #7048e8; --call: #2b8a3e; --danger: #e03131; --warn: #f0b232;
+  --shadow: 0 1px 2px rgba(20, 21, 26, .06), 0 8px 24px rgba(20, 21, 26, .06);
+  --radius: 16px;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181b; --surface: #202126; --surface-2: #2a2c32;
+    --fg: #f1f2f4; --muted: #a2a6ae; --line: #33353c;
+    --accent: #9775fa; --call: #2b8a3e; --danger: #e03131;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17181b; --surface: #202126; --surface-2: #2a2c32;
+  --fg: #f1f2f4; --muted: #a2a6ae; --line: #33353c;
+  --accent: #9775fa; --call: #2b8a3e; --danger: #e03131;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.55 var(--sans);
+  padding-inline: 20px; padding-block: 28px 56px;
+}
+main { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; text-wrap: balance }
+h2 { font-size: 1.05rem; margin: 0 0 4px }
+h3 { font-size: .82rem; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600 }
+h4 { font-size: 14px; margin: 0 0 4px; font-weight: 600 }
+p { margin: 0 0 10px }
+.lede { color: var(--muted); max-width: 70ch; margin: 0 }
+.eyebrow { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 0 0 10px }
+section { display: flex; flex-direction: column; gap: 14px }
+.rule { height: 1px; background: var(--line); border: 0; margin: 0 }
+code { font: 500 12px/1.4 var(--mono) }
+.tag-live {
+  display: inline-block; font: 500 10px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase;
+  padding: 4px 7px; border-radius: 4px; background: var(--surface-2); color: var(--muted); margin-bottom: 8px;
+}
+.tag-live.yes { background: color-mix(in oklab, var(--call) 16%, transparent); color: var(--call) }
+.tag-live.no { background: color-mix(in oklab, var(--danger) 16%, transparent); color: var(--danger) }
+.tag-live.mid { background: color-mix(in oklab, var(--warn) 22%, transparent); color: #8a6100 }
+@media (prefers-color-scheme: dark) { .tag-live.mid { color: var(--warn) } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow) }
+.card p:last-child { margin-bottom: 0 }
+.card p { color: var(--muted); font-size: 14px }
+
+.prov { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) }
+.src { display: flex; gap: 10px; align-items: baseline }
+.src b { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--accent); white-space: nowrap }
+.src span { color: var(--muted); font-size: 13.5px }
+
+/* --- device frames --- */
+.frames { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start }
+.frame-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.frame-label { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+.frame-note { font-size: 13px; color: var(--muted); max-width: 36ch; margin: 0 }
+
+.frame {
+  background: var(--app-bg); color: var(--app-fg);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  box-shadow: var(--shadow); display: flex; flex-direction: column;
+  font: 13px/1.4 var(--sans);
+}
+.f-desk {
+  --app-bg: #f2f3f5; --app-raise: #fff; --app-2: #e3e5e8;
+  --app-fg: #060607; --app-dim: #4e5058; --app-hair: rgba(6, 6, 7, .11);
+}
+.f-phone {
+  --app-bg: #313338; --app-raise: #2b2d31; --app-2: #1e1f22;
+  --app-fg: #f2f3f5; --app-dim: #b5bac1; --app-hair: rgba(242, 243, 245, .1);
+}
+.f-wide {
+  --app-bg: #f2f3f5; --app-raise: #fff; --app-2: #e3e5e8;
+  --app-fg: #060607; --app-dim: #4e5058; --app-hair: rgba(6, 6, 7, .11);
+}
+.f-phone { width: 300px; height: 620px; border-radius: 26px }
+.f-desk { width: 460px; height: 580px }
+.f-wide { width: 100%; max-width: 680px; height: 440px }
+
+/* shared list internals, so a row inside .match or .row behaves the same */
+.av {
+  width: 36px; height: 36px; border-radius: 50%; flex: none; background: var(--app-2);
+  display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--app-dim);
+}
+.av.acc { background: color-mix(in oklab, var(--accent) 20%, transparent); color: var(--accent) }
+.who { flex: 1; min-width: 0 }
+.who b { display: block; font-weight: 400; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.who span { font-size: 12px; color: var(--app-dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.who span.miss { color: var(--danger) }
+
+/* ==== PHONE: unchanged from v1 ==== */
+.hdr { background: var(--accent); color: #fff; flex: none; padding: 9px 14px 12px; display: flex; align-items: center; gap: 10px }
+.hdr .hav { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none }
+.hdr .who b { font-size: 14px; font-weight: 600 }
+.hdr .st { font-size: 11px; color: rgba(255,255,255,.78); display: flex; align-items: center; gap: 5px }
+.hdr .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--call); flex: none; font-style: normal }
+.hdr .st.err i { background: #ffb4b4 }
+.hdr .plus { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.15); display: grid; place-items: center; font-size: 15px; flex: none }
+.hdr .st.pick { background: rgba(255,255,255,.16); border-radius: 999px; padding: 3px 9px; width: fit-content }
+
+.body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-height: 0 }
+.body.flush { padding: 0; gap: 0 }
+
+.dial { display: flex; align-items: center; gap: 4px; flex: none; background: var(--app-raise); border-radius: 22px; padding: 0 6px 0 14px; height: 40px }
+.dial .num { flex: 1; text-align: center; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden }
+.dial .del { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--app-dim); font-size: 15px }
+
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-content: center }
+.pad.roomy { gap: 10px }
+.pad .key {
+  height: 42px; width: 100%; max-width: 58px; aspect-ratio: 1; margin: 0 auto;
+  display: grid; place-items: center; place-content: center;
+  background: var(--app-raise); border-radius: 50%; font-size: 18px;
+}
+.pad .key small { font-size: 8px; letter-spacing: .12em; color: var(--app-dim); font-weight: 500; margin-top: -2px }
+.callbtn { height: 52px; width: 52px; border-radius: 50%; background: var(--call); color: #fff; display: grid; place-items: center; font-size: 22px; align-self: center; flex: none }
+
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: var(--app-raise); border-top: 1px solid var(--app-hair); padding: 6px 0 10px }
+.tab { display: grid; place-items: center; gap: 2px; font-size: 10px; font-weight: 500; color: var(--app-dim); position: relative }
+.tab.on { color: var(--accent) }
+.tab i { font-style: normal; font-size: 17px; line-height: 1 }
+.tab.dot::after { content: ""; position: absolute; top: 0; right: 26%; width: 7px; height: 7px; border-radius: 50%; background: var(--danger) }
+
+.list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 0 12px 8px }
+.list.pad-top { padding-top: 8px }
+.glabel { font-size: 12px; font-weight: 700; padding: 12px 0 4px }
+.row { display: flex; align-items: center; gap: 11px; padding: 8px 0 }
+.row .end { text-align: right; flex: none; font-size: 12px; color: var(--app-dim); font-variant-numeric: tabular-nums }
+.row .act { color: var(--app-dim); font-size: 13px; display: flex; gap: 10px; flex: none }
+.row.sel { background: color-mix(in oklab, var(--accent) 12%, transparent); border-radius: 8px }
+.letter { font-size: 12px; font-weight: 700; color: var(--accent); padding: 10px 0 2px }
+.search { display: flex; align-items: center; gap: 8px; flex: none; background: var(--app-2); border-radius: 10px; padding: 8px 10px; color: var(--app-dim); font-size: 13px; margin: 10px 12px 0 }
+
+.settings { flex: 1; min-height: 0; overflow: hidden; padding: 12px; display: flex; flex-direction: column; gap: 14px }
+.pcard { display: flex; align-items: center; gap: 12px; background: var(--app-raise); border-radius: 12px; padding: 12px 14px }
+.pcard .pav { width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 600; flex: none }
+.pcard b { display: block; font-size: 16px; font-weight: 600 }
+.pcard span { color: var(--app-dim); font-size: 12.5px }
+.slabel { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--app-dim); padding-bottom: 6px }
+.scard { background: var(--app-raise); border-radius: 10px; padding: 4px 14px }
+.field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; font-size: 13px }
+.field + .field { border-top: 1px solid var(--app-hair) }
+.field span { color: var(--app-dim) }
+
+.callscr { flex: 1; background: #1e1f22; color: #f2f3f5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 22px 18px 20px; text-align: center }
+.callscr .av { width: 76px; height: 76px; font-size: 24px; background: rgba(255,255,255,.12); color: #f2f3f5; margin-bottom: 6px }
+.callscr .nm { font-size: 25px; font-weight: 300 }
+.callscr .sub { font-size: 14px; color: rgba(242,243,245,.6) }
+.callscr .tm { font-size: 14px; color: rgba(242,243,245,.6); font-variant-numeric: tabular-nums; letter-spacing: .04em; margin-top: 4px }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 236px; margin: 18px 0 4px }
+.ctl { display: grid; place-items: center; gap: 5px; font-size: 10px; color: rgba(242,243,245,.72) }
+.ctl i { font-style: normal; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 17px; color: #f2f3f5 }
+.ctl.on i { background: #f2f3f5; color: #1e1f22 }
+.hang { width: 62px; height: 62px; border-radius: 50%; background: var(--danger); display: grid; place-items: center; font-size: 24px; color: #fff; margin-top: 12px }
+.inc-actions { display: flex; gap: 54px; margin-top: 22px }
+.inc { display: grid; place-items: center; gap: 8px; font-size: 12px; color: rgba(242,243,245,.72) }
+.inc i { font-style: normal; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: 25px; color: #fff }
+.inc.no i { background: var(--danger) }
+.inc.yes i { background: var(--call) }
+
+/* ==== chips (Communicator GO) ==== */
+.chips { display: flex; gap: 8px; justify-content: center; flex: none; padding: 2px 0 }
+.chips.left { justify-content: flex-start; padding: 10px 12px 2px }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 500; padding: 7px 13px; border-radius: 999px;
+  background: var(--app-raise); color: var(--app-fg); white-space: nowrap;
+}
+.chips.left .chip { background: var(--app-2); color: var(--app-dim) }
+.chips.left .chip.on { background: var(--accent); color: #fff }
+.chip i { font-style: normal; font-size: 11px; opacity: .65 }
+/* call quality: the jitter-buffer readout beside the timer */
+.quality { display: inline-flex; align-items: flex-end; gap: 2px; margin-left: 8px }
+.quality i { width: 3px; border-radius: 1px; background: var(--call); font-style: normal; display: block }
+
+/* ==== DESKTOP: GNOME Calls ==== */
+.gwin { flex: 1; display: flex; flex-direction: column; min-height: 0 }
+.gbar {
+  flex: none; height: 42px; display: flex; align-items: center; gap: 8px;
+  padding: 0 10px; background: var(--app-raise);
+  border-bottom: 1px solid var(--app-hair);
+}
+.gbar .wctl { display: flex; gap: 7px; flex: none }
+.gbar .wctl i { width: 11px; height: 11px; border-radius: 50%; background: var(--app-2); font-style: normal }
+.gbar .wctl i:nth-child(1) { background: #ed6a5e }
+.gbar .wctl i:nth-child(2) { background: #f4bf4f }
+.gbar .wctl i:nth-child(3) { background: #61c554 }
+.gtitle { margin: 0 auto; font-size: 12.5px; color: var(--app-dim) }
+.gbar .menu { flex: none; color: var(--app-dim); font-size: 15px; padding: 0 4px }
+
+.gbody { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 18px 22px 16px; gap: 12px }
+.gnum { text-align: center; font-size: 26px; font-weight: 300; letter-spacing: .01em; min-height: 34px }
+.gnum.ph { color: var(--app-dim); font-size: 16px; line-height: 34px }
+.gpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; align-content: center }
+.gkey {
+  height: 100%; min-height: 44px; display: grid; place-items: center;
+  background: var(--app-raise); border-radius: 10px; font-size: 19px; font-weight: 400;
+  border: 1px solid var(--app-hair);
+}
+.gcall {
+  flex: none; height: 44px; border-radius: 10px; background: var(--call); color: #fff;
+  display: grid; place-items: center; font-weight: 600; font-size: 14px;
+}
+
+.glist { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column }
+.gday { font-size: 12px; font-weight: 700; padding: 14px 0 4px; color: var(--app-dim) }
+.gday:first-child { padding-top: 0 }
+.grow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--app-hair) }
+.gday + .grow { border-top: 0 }
+.gico { width: 18px; flex: none; text-align: center; font-size: 13px }
+.gico.in { color: var(--call) }
+.gico.out { color: var(--accent) }
+.gico.miss { color: var(--danger) }
+.grow .end { flex: none; font-size: 12.5px; color: var(--app-dim); font-variant-numeric: tabular-nums }
+
+.gcallscr { flex: 1; background: #1e1f22; color: #f2f3f5; display: flex; flex-direction: column; min-height: 0; padding: 26px 22px 18px; text-align: center }
+.gcallscr .top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px }
+.gcallscr .av { width: 72px; height: 72px; font-size: 23px; background: rgba(255,255,255,.12); color: #f2f3f5; margin-bottom: 4px }
+.gcallscr .nm { font-size: 24px; font-weight: 300 }
+.gcallscr .tm { font-size: 14px; color: rgba(242,243,245,.6); font-variant-numeric: tabular-nums }
+.gbar2 { flex: none; display: flex; align-items: center; justify-content: center; gap: 22px; padding-top: 14px }
+.gbar2 .go { display: grid; place-items: center; gap: 5px; font-size: 10px; color: rgba(242,243,245,.72) }
+.gbar2 .go i { font-style: normal; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 17px }
+.gbar2 .go.on i { background: #f2f3f5; color: #1e1f22 }
+.gbar2 .go.end i { background: var(--danger) }
+.gpad2 { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; max-width: 250px; margin: 12px auto 0 }
+.gpad2 .k { height: 38px; display: grid; place-items: center; background: rgba(255,255,255,.1); border-radius: 8px; font-size: 16px }
+
+/* ==== WIDE ==== */
+.split { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; min-height: 0 }
+.split > :first-child { border-right: 1px solid var(--app-hair) }
+.pane { display: flex; flex-direction: column; min-height: 0; padding: 14px 18px; gap: 2px }
+.pane.scroll { overflow: hidden }
+.pane.center { align-items: center; justify-content: center; gap: 14px }
+.plabel { font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--app-dim); padding-bottom: 10px }
+.bigcall { margin-top: auto; height: 42px; border-radius: 10px; background: var(--call); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13.5px; flex: none }
+.pane .pnum { font-size: 13px; color: var(--app-dim); margin-top: 1px }
+.pmeta { font-size: 12.5px; color: var(--app-dim); padding: 7px 0; border-top: 1px solid var(--app-hair) }
+.phead { display: flex; align-items: center; gap: 12px; padding: 2px 0 12px }
+.phead .av { width: 46px; height: 46px; font-size: 16px }
+.pactions { display: flex; gap: 16px; padding: 10px 0 12px; color: var(--app-dim); font-size: 13px; border-top: 1px solid var(--app-hair) }
+.match { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-top: 1px solid var(--app-hair) }
+.match:first-of-type { border-top: 0 }
+
+/* ==== UC variant ==== */
+.favgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; padding: 4px 0 }
+.blf { display: grid; place-items: center; gap: 4px; background: var(--app-raise); border-radius: 12px; padding: 12px 6px 10px; position: relative }
+.blf .av { width: 40px; height: 40px; font-size: 13px }
+.blf b { font-size: 11.5px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+.blf span { font-size: 10px; color: var(--app-dim) }
+.blf::before { content: ""; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--call) }
+.blf.busy::before { background: var(--danger) }
+.blf.ring::before { background: var(--warn) }
+.blf.off::before { background: var(--app-dim) }
+.vm { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--app-hair) }
+.vm .play { width: 34px; height: 34px; border-radius: 50%; background: var(--app-2); display: grid; place-items: center; font-size: 13px; flex: none; color: var(--app-dim) }
+.vm .wave { flex: 1; height: 3px; background: var(--app-2); border-radius: 2px; position: relative }
+.vm .wave::after { content: ""; position: absolute; inset: 0 62% 0 0; background: var(--accent); border-radius: 2px }
+
+/* --- prose blocks --- */
+.contract { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) }
+.rule-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow) }
+.rule-card p { margin: 0; color: var(--muted); font-size: 13.5px }
+.rule-card .new { font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--call); display: block; margin-bottom: 6px }
+.rule-card .keep { font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); display: block; margin-bottom: 6px }
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; overflow-x: auto; display: block }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font: 500 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+td:first-child { font-weight: 600; white-space: nowrap }
+
+.qs { display: grid; gap: 10px; counter-reset: q }
+.q { display: grid; grid-template-columns: auto 1fr; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow) }
+.q::before { counter-increment: q; content: counter(q, decimal-leading-zero); font: 500 11px/1.6 var(--mono); color: var(--accent) }
+.q b { display: block; font-weight: 600; font-size: 14px; margin-bottom: 3px }
+.q p { margin: 0; color: var(--muted); font-size: 13.5px }
+.q .rec { display: block; margin-top: 6px; font-size: 13.5px; color: var(--muted) }
+.q .rec strong { color: var(--call); font-weight: 600 }
+.q.settled { border-color: color-mix(in oklab, var(--call) 40%, var(--line)) }
+.q.settled::before { color: var(--call) }
+
+@media (max-width: 620px) {
+  body { padding-inline: 16px }
+  .frames { gap: 20px }
+  .f-phone, .f-desk { width: 100% }
+  .f-wide { height: auto; min-height: 400px }
+  .split { grid-template-columns: 1fr }
+  .split > :first-child { border-right: 0; border-bottom: 1px solid var(--app-hair) }
+}
+</style>
+
+<main>
+  <header>
+    <p class="eyebrow">Unified shell · design v2, for validation</p>
+    <h1>What the app looks like, screen by screen</h1>
+    <p class="lede">The five structural decisions are settled and recorded in <code>mockup.html</code>. The phone frames below are unchanged from the first pass. The desktop window is rebuilt on <b>GNOME Calls</b>, because the first version was a phone app in a small box: it now has a real title bar, flat keypad keys, and denser lists. <b>Question 1 was answered on 2026-10-10: the bottom tab bar stays at every width</b>, so the title-bar switcher v2 drew has been removed and the desktop frames use the same tab bar as the phone ones — one markup set, as decision 2 intended. The wide window keeps the two panes you liked. A fourth section proposes the switchboard furniture of <b>Communicator GO</b> and <b>Yeastar Linkus</b>, with what the Rust core can actually back marked per feature.</p>
+  </header>
+
+  <hr class="rule">
+
+  <section>
+    <h3>Borrowed from</h3>
+    <div class="prov">
+      <div class="src"><b>iPhone Phone</b><span>The shape of a call on a phone: bottom tabs, a centred number with a delete key, a round call key, letters under the digits, a full-window in-call screen.</span></div>
+      <div class="src"><b>GNOME Calls</b><span>The desktop window: a real title bar, flat keypad keys with no letters, a wide Call button, list rows led by a direction icon, in-call controls along the bottom. Not its navigation — GNOME Calls has no bottom bar, and decision 2 keeps ours.</span></div>
+      <div class="src"><b>Telephone</b><span>The SIP half — the account lives in Settings, call history is a first-class list, the window is small and stays out of the way.</span></div>
+      <div class="src"><b>Groundwire · Bria</b><span>The in-call control set — mute, hold, keypad — and registration state always visible, never a modal.</span></div>
+      <div class="src"><b>Yeastar Linkus</b><span>The switchboard: your own presence in the header, a favourites grid with live extension state, voicemail as a first-class tab.</span></div>
+      <div class="src"><b>Communicator GO</b><span>Four concrete things: voicemail as a chip above the keypad rather than a tab of its own, source chips that say where a contact came from, quality bars beside the call timer, and a call screen that leads with a photo and an extension.</span></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <h3>Phone · 390 px wide, dark — unchanged</h3>
+    <div class="frames">
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="hdr">
+            <div class="hav">KB</div>
+            <div class="who"><b>Alice Martin</b><div class="st"><i></i>Registered</div></div>
+            <div class="plus">＋</div>
+          </div>
+          <div class="body">
+            <div class="dial"><span class="num">06 12 34 56 78</span><span class="del">⌫</span></div>
+            <div class="chips"><span class="chip"><i>✉</i>Voicemails</span><span class="chip"><i>⇄</i>Parked calls</span></div>
+            <div class="pad roomy" data-pad="letters"></div>
+            <div class="callbtn">✆</div>
+          </div>
+          <div class="tabs">
+            <div class="tab on"><i>⌨</i>Keypad</div>
+            <div class="tab dot"><i>↺</i>Recents</div>
+            <div class="tab"><i>☺</i>Contacts</div>
+            <div class="tab"><i>⚙</i>Settings</div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Built, minus the delete key.</b> The dial field is real text — type, or tap. The ⌫ appears only once there is something to erase. Taken from Communicator GO: the two chips above the pad, which is where voicemail goes <em>instead of</em> a fifth tab. <b>Voicemails</b> is backed by the <code>mwi</code> module; <b>Parked calls</b> is not — baresip has no call parking at all, so it stays drawn and unbuilt.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="hdr">
+            <div class="hav">KB</div>
+            <div class="who"><b>Alice Martin</b><div class="st"><i></i>Registered</div></div>
+          </div>
+          <div class="body flush">
+            <div class="list pad-top">
+              <div class="glabel">Today</div>
+              <div class="row"><div class="av acc">AL</div><div class="who"><b>Ada Lovelace</b><span>↙ Incoming</span></div><span class="end">02:05</span></div>
+              <div class="row"><div class="av">SB</div><div class="who"><b>Support Bob</b><span>↗ Outgoing</span></div><span class="end">00:42</span></div>
+              <div class="row"><div class="av">?</div><div class="who"><b>+33 1 84 88 00 12</b><span class="miss">✕ Missed</span></div><span class="end">09:14</span></div>
+              <div class="glabel">Yesterday</div>
+              <div class="row"><div class="av">CM</div><div class="who"><b>Clara Mendès</b><span>↗ Outgoing</span></div><span class="end">11:18</span></div>
+              <div class="row"><div class="av acc">AL</div><div class="who"><b>Ada Lovelace</b><span>↙ Incoming</span></div><span class="end">00:07</span></div>
+            </div>
+          </div>
+          <div class="tabs">
+            <div class="tab"><i>⌨</i>Keypad</div>
+            <div class="tab on"><i>↺</i>Recents</div>
+            <div class="tab"><i>☺</i>Contacts</div>
+            <div class="tab"><i>⚙</i>Settings</div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Built.</b> A row taps straight to a call — no detail step. Day headers are their own rows and never a tap target, which is the off-by-one the GTK port shipped a fix for.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="hdr">
+            <div class="hav">KB</div>
+            <div class="who"><b>Alice Martin</b><div class="st"><i></i>Registered</div></div>
+            <div class="plus">＋</div>
+          </div>
+          <div class="body flush">
+            <div class="search">⌕ Search</div>
+            <div class="chips left"><span class="chip on">Personal</span><span class="chip">Directory</span><span class="chip">Favourites</span></div>
+            <div class="list">
+              <div class="letter">A</div>
+              <div class="row"><div class="av acc">AL</div><div class="who"><b>Ada Lovelace</b><span>+33 6 12 34 56 78</span></div><span class="act">✎ ✕</span></div>
+              <div class="letter">C</div>
+              <div class="row"><div class="av">CM</div><div class="who"><b>Clara Mendès</b><span>+33 6 55 01 20 44</span></div><span class="act">✎ ✕</span></div>
+              <div class="letter">S</div>
+              <div class="row"><div class="av">SB</div><div class="who"><b>Support Bob</b><span>sip:bob@example.com</span></div><span class="act">✎ ✕</span></div>
+            </div>
+          </div>
+          <div class="tabs">
+            <div class="tab"><i>⌨</i>Keypad</div>
+            <div class="tab"><i>↺</i>Recents</div>
+            <div class="tab on"><i>☺</i>Contacts</div>
+            <div class="tab"><i>⚙</i>Settings</div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Built, plus source chips.</b> Sections are letters, not a scrollbar. From Communicator GO: a row of chips naming <em>where</em> a contact came from, because a softphone has two address books — the ones you typed and the one the PBX knows. The ＋ moves here from the header only on wide windows.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="hdr">
+            <div class="hav">KB</div>
+            <div class="who"><b>Alice Martin</b><div class="st"><i></i>Registered</div></div>
+          </div>
+          <div class="body flush">
+            <div class="settings">
+              <div class="pcard"><div class="pav">KB</div><div><b>kevin</b><span>sip:kevin@example.com</span></div></div>
+              <div>
+                <div class="slabel">Account</div>
+                <div class="scard">
+                  <div class="field"><span>Server</span><b>sip.example.com</b></div>
+                  <div class="field"><span>Transport</span><b>TLS</b></div>
+                  <div class="field"><span>Password</span><b>••••••••</b></div>
+                </div>
+              </div>
+              <div>
+                <div class="slabel">Sound</div>
+                <div class="scard">
+                  <div class="field"><span>Microphone</span><b>System default</b></div>
+                  <div class="field"><span>Speaker</span><b>Headset</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tabs">
+            <div class="tab"><i>⌨</i>Keypad</div>
+            <div class="tab"><i>↺</i>Recents</div>
+            <div class="tab"><i>☺</i>Contacts</div>
+            <div class="tab on"><i>⚙</i>Settings</div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Changed.</b> The form becomes a summary you tap to edit, so the tab reads as state rather than as an empty form. The store of record does not move.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="callscr">
+            <div class="av acc">AL</div>
+            <div class="nm">Ada Lovelace</div>
+            <div class="sub">+33 6 12 34 56 78</div>
+            <div class="tm">Incoming call</div>
+            <div class="inc-actions">
+              <div class="inc no"><i>✕</i>Decline</div>
+              <div class="inc yes"><i>✆</i>Answer</div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Built.</b> No tab bar, no header — the call owns the window. The name comes from your contacts when the number matches one.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="callscr" style="justify-content:flex-start;padding-top:18px">
+            <div class="av acc" style="width:56px;height:56px;font-size:18px;margin-bottom:2px">AL</div>
+            <div class="nm" style="font-size:21px">Ada Lovelace</div>
+            <div class="sub">+33 6 12 34 56 78</div>
+            <div class="tm" style="display:flex;align-items:center;justify-content:center;gap:2px">04:12<span class="quality"><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px;opacity:.25"></i></span></div>
+            <div class="pad roomy" style="margin-top:12px;max-width:210px" data-pad="plain"></div>
+            <div class="grid" style="margin-top:12px">
+              <div class="ctl"><i>✕</i>Mute</div>
+              <div class="ctl"><i>⏸</i>Hold</div>
+              <div class="ctl on"><i>⌨</i>Keypad</div>
+            </div>
+            <div class="hang" style="margin-top:8px">✆</div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Changed.</b> The Keypad control now <em>pushes the controls down</em> instead of replacing them, so Mute and Hold never leave the screen and End stays where your thumb last found it. From Communicator GO: the quality bars beside the timer, fed by the jitter-buffer counters baresip already keeps (<code>c_jitter</code>, <code>c_delay</code>, <code>n_flush</code>).</p>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <h3>Desktop window · rebuilt on GNOME Calls</h3>
+    <p class="note">This is the section that was wrong. It was a 340 px phone window with a purple branding strip and a bottom tab bar — nothing about it said <em>desktop</em>. GNOME Calls answers the two that are about shape: a real title bar with the window controls, and a keypad of flat wide keys rather than circles. It does not answer navigation — GNOME Calls has no bottom bar, and v2 followed it there; decision 2 was re-confirmed on 2026-10-10, so the title-bar switcher is gone and these frames carry the same bottom bar as the phone ones. <b>One markup set, four tabs, at every width.</b></p>
+    <div class="frames">
+
+      <div class="frame-wrap">
+        <div class="frame f-desk">
+          <div class="gwin">
+            <div class="gbar">
+              <div class="wctl"><i></i><i></i><i></i></div>
+              <div class="gtitle">Softphone</div>
+              <div class="menu">⋮</div>
+            </div>
+            <div class="gbody">
+              <div class="gnum">+33 1 84 88 00 12</div>
+              <div class="gpad">
+                <div class="gkey">1</div><div class="gkey">2</div><div class="gkey">3</div>
+                <div class="gkey">4</div><div class="gkey">5</div><div class="gkey">6</div>
+                <div class="gkey">7</div><div class="gkey">8</div><div class="gkey">9</div>
+                <div class="gkey">*</div><div class="gkey">0</div><div class="gkey">#</div>
+                <div class="gkey" style="visibility:hidden"></div>
+                <div class="gkey" style="font-size:15px;color:var(--app-dim)">⌫</div>
+                <div class="gkey" style="visibility:hidden"></div>
+              </div>
+              <div class="gcall">Call</div>
+            </div>
+            <div class="tabs">
+              <div class="tab on"><i>⌨</i>Keypad</div>
+              <div class="tab dot"><i>↺</i>Recents</div>
+              <div class="tab"><i>☺</i>Contacts</div>
+              <div class="tab"><i>⚙</i>Settings</div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Rebuilt.</b> Neutral title bar, no letters under the digits, flat 10 px-radius keys, and the delete key as a cell of the pad instead of a button inside the display. Text entry still works — the row is a real field. Same four tabs as the phone, in the same place.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-desk">
+          <div class="gwin">
+            <div class="gbar">
+              <div class="wctl"><i></i><i></i><i></i></div>
+              <div class="gtitle">Softphone</div>
+              <div class="menu">⋮</div>
+            </div>
+            <div class="gbody" style="padding:14px 22px 16px">
+              <div class="glist">
+                <div class="gday">Today</div>
+                <div class="grow"><span class="gico in">↙</span><div class="who"><b>Ada Lovelace</b><span>+33 6 12 34 56 78</span></div><span class="end">02:05</span></div>
+                <div class="grow"><span class="gico out">↗</span><div class="who"><b>Support Bob</b><span>sip:bob@example.com</span></div><span class="end">00:42</span></div>
+                <div class="grow"><span class="gico miss">✕</span><div class="who"><b>+33 1 84 88 00 12</b><span>Missed</span></div><span class="end">09:14</span></div>
+                <div class="gday">Yesterday</div>
+                <div class="grow"><span class="gico out">↗</span><div class="who"><b>Clara Mendès</b><span>+33 6 55 01 20 44</span></div><span class="end">11:18</span></div>
+                <div class="grow"><span class="gico in">↙</span><div class="who"><b>Ada Lovelace</b><span>+33 6 12 34 56 78</span></div><span class="end">00:07</span></div>
+              </div>
+            </div>
+            <div class="tabs">
+              <div class="tab"><i>⌨</i>Keypad</div>
+              <div class="tab on dot"><i>↺</i>Recents</div>
+              <div class="tab"><i>☺</i>Contacts</div>
+              <div class="tab"><i>⚙</i>Settings</div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Rebuilt.</b> Direction moves into a leading icon instead of a word, and rows are separated by hairlines. That is how a desktop list reads: quieter, denser, and it survives a mouse pointer crossing it.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-desk">
+          <div class="gwin">
+            <div class="gbar">
+              <div class="wctl"><i></i><i></i><i></i></div>
+              <div class="gtitle">Softphone</div>
+              <div class="menu">⋮</div>
+            </div>
+            <div class="gbody" style="padding:14px 22px 16px">
+              <div class="search" style="margin:0 0 4px">⌕ Search contacts</div>
+              <div class="glist">
+                <div class="grow" style="border-top:0"><div class="av acc">AL</div><div class="who"><b>Ada Lovelace</b><span>+33 6 12 34 56 78</span></div></div>
+                <div class="grow"><div class="av">CM</div><div class="who"><b>Clara Mendès</b><span>+33 6 55 01 20 44</span></div></div>
+                <div class="grow"><div class="av">SB</div><div class="who"><b>Support Bob</b><span>sip:bob@example.com</span></div></div>
+              </div>
+            </div>
+            <div class="tabs">
+              <div class="tab"><i>⌨</i>Keypad</div>
+              <div class="tab dot"><i>↺</i>Recents</div>
+              <div class="tab on"><i>☺</i>Contacts</div>
+              <div class="tab"><i>⚙</i>Settings</div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Rebuilt.</b> Edit and delete leave every row and follow the selection instead, so a list of names is a list of names. This is the change that makes the desktop pane worth having.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-desk">
+          <div class="gwin">
+            <div class="gbar">
+              <div class="wctl"><i></i><i></i><i></i></div>
+              <div class="gtitle">Softphone</div>
+              <div class="menu">⋮</div>
+            </div>
+            <div class="gcallscr">
+              <div class="top">
+                <div class="av acc">AL</div>
+                <div class="nm">Ada Lovelace</div>
+                <div class="tm">04:12</div>
+              </div>
+              <div class="gpad2">
+                <div class="k">1</div><div class="k">2</div><div class="k">3</div>
+                <div class="k">4</div><div class="k">5</div><div class="k">6</div>
+                <div class="k">7</div><div class="k">8</div><div class="k">9</div>
+                <div class="k">*</div><div class="k">0</div><div class="k">#</div>
+              </div>
+              <div class="gbar2">
+                <div class="go on"><i>✕</i>Mute</div>
+                <div class="go"><i>⏸</i>Hold</div>
+                <div class="go"><i>⌨</i>Keypad</div>
+                <div class="go end"><i>✆</i>End</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Rebuilt.</b> Controls along the bottom, where a desktop pointer already is, not a grid in the middle. The DTMF pad sits above them, so opening it never moves the End button. No tab bar while a call is up — the call owns the window, which is what <code>main.ts</code> already does (<code>els.tabBar.hidden = inCall</code>).</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h3>Wide window · 900 px and up</h3>
+    <div class="frames">
+
+      <div class="frame-wrap" style="flex:1;min-width:0">
+        <div class="frame f-wide">
+          <div class="gwin">
+            <div class="gbar">
+              <div class="wctl"><i></i><i></i><i></i></div>
+              <div class="gtitle">Softphone</div>
+              <div class="menu">⋮</div>
+            </div>
+            <div class="split">
+              <div class="pane center">
+                <div class="gnum" style="font-size:30px">0612</div>
+                <div class="gpad" style="width:100%;max-width:250px;flex:none;gap:10px">
+                  <div class="gkey" style="min-height:52px">1</div><div class="gkey" style="min-height:52px">2</div><div class="gkey" style="min-height:52px">3</div>
+                  <div class="gkey" style="min-height:52px">4</div><div class="gkey" style="min-height:52px">5</div><div class="gkey" style="min-height:52px">6</div>
+                  <div class="gkey" style="min-height:52px">7</div><div class="gkey" style="min-height:52px">8</div><div class="gkey" style="min-height:52px">9</div>
+                  <div class="gkey" style="min-height:52px">*</div><div class="gkey" style="min-height:52px">0</div><div class="gkey" style="min-height:52px">#</div>
+                </div>
+                <div class="gcall" style="width:100%;max-width:250px;flex:none">Call</div>
+              </div>
+              <div class="pane scroll">
+                <div class="plabel">Matches · 3</div>
+                <div class="match"><div class="av acc">AL</div><div class="who"><b>Ada Lovelace</b><span>+33 6 12 34 56 78</span></div></div>
+                <div class="match"><div class="av">?</div><div class="who"><b>+33 6 12 00 00 01</b><span>Missed yesterday</span></div></div>
+                <div class="match"><div class="av">CM</div><div class="who"><b>Clara Mendès</b><span>+33 6 12 80 17 33</span></div></div>
+              </div>
+            </div>
+            <div class="tabs">
+              <div class="tab on"><i>⌨</i>Keypad</div>
+              <div class="tab dot"><i>↺</i>Recents</div>
+              <div class="tab"><i>☺</i>Contacts</div>
+              <div class="tab"><i>⚙</i>Settings</div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>New.</b> The wide keypad does not stretch — that is a 250 px pad floating in 900 px. What you type filters recents and contacts in the pane beside it, so <code>0612</code> is a number being dialled and a query at once. The tab bar stays put at this width (decision 2); the panes sit above it.</p>
+      </div>
+
+      <div class="frame-wrap" style="flex:1;min-width:0">
+        <div class="frame f-wide">
+          <div class="gwin">
+            <div class="gbar">
+              <div class="wctl"><i></i><i></i><i></i></div>
+              <div class="gtitle">Softphone</div>
+              <div class="menu">⋮</div>
+            </div>
+            <div class="split">
+              <div class="pane scroll">
+                <div class="search" style="margin:0 0 8px">⌕ Search recents and contacts</div>
+                <div class="gday">Today</div>
+                <div class="grow" style="border-top:0;background:color-mix(in oklab,var(--accent) 10%,transparent);border-radius:8px;padding-inline:8px"><span class="gico in">↙</span><div class="who"><b>Ada Lovelace</b><span>+33 6 12 34 56 78</span></div><span class="end">02:05</span></div>
+                <div class="grow"><span class="gico out">↗</span><div class="who"><b>Support Bob</b><span>sip:bob@example.com</span></div><span class="end">00:42</span></div>
+                <div class="grow"><span class="gico miss">✕</span><div class="who"><b>+33 1 84 88 00 12</b><span>Missed</span></div><span class="end">09:14</span></div>
+              </div>
+              <div class="pane">
+                <div class="plabel">Contact</div>
+                <div class="phead">
+                  <div class="av acc">AL</div>
+                  <div class="who"><b>Ada Lovelace</b><div class="pnum">+33 6 12 34 56 78</div></div>
+                </div>
+                <div class="pmeta" style="border-top:0;padding-top:0">12 calls · last today, 2 min 5 s</div>
+                <div class="pmeta">sip:ada@example.com</div>
+                <div class="pactions"><span>✎ Edit</span><span>✕ Delete</span></div>
+                <div class="bigcall">Call Ada Lovelace</div>
+              </div>
+            </div>
+            <div class="tabs">
+              <div class="tab"><i>⌨</i>Keypad</div>
+              <div class="tab on dot"><i>↺</i>Recents</div>
+              <div class="tab"><i>☺</i>Contacts</div>
+              <div class="tab"><i>⚙</i>Settings</div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>New.</b> Above 900 px a tap selects, and the selection's detail sits beside the list with the only Call button. Below that the row still dials on one tap — a narrow window has no pane to spend a second tap on.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <h3>A switchboard variant · after Communicator GO and Yeastar Linkus</h3>
+    <p class="note">Both apps are built for an office, not for one person: you can see whether a colleague is free before you call them, your own status is a thing you set rather than a side effect, and voicemail is a place you go. Six pieces of that furniture would carry most of the difference. Before drawing any of them I read the baresip build rather than their feature list — <b>three are already compiled in and simply not wired, one is half there, and two do not exist</b>. The table is the honest ledger; the two frames below it draw the two ends of that range so the shape is on the table either way.</p>
+
+    <table>
+      <thead><tr><th>Feature</th><th>What baresip 4.11 has</th><th>What it would take</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Voicemail</td>
+          <td><span class="tag-live yes">Compiled in</span> The <code>mwi</code> module subscribes to <code>message-summary</code> and emits <code>BEVENT_MWI_NOTIFY</code> with the message counts.</td>
+          <td>Wire the event through <code>softphone-core</code> and the FFI, add a tab. Days, not weeks — the C side is done.</td>
+        </tr>
+        <tr>
+          <td>Own presence</td>
+          <td><span class="tag-live mid">Compiled in, limited</span> The <code>presence</code> module publishes your status and notifies watchers. The vocabulary is <code>UNKNOWN · OPEN · CLOSED · BUSY</code> — four values, so Away and DND both have to map onto BUSY.</td>
+          <td>An FFI setter and a header control. Honest only if the picker shows the three states the core has, not the five the other apps show.</td>
+        </tr>
+        <tr>
+          <td>Call quality</td>
+          <td><span class="tag-live yes">Compiled in</span> baresip's jitter buffer already counts <code>c_jitter</code>, <code>c_delay</code>, <code>n_flush</code> and frames lost. Communicator GO's signal bars are exactly this readout.</td>
+          <td>Add the counters to the snapshot and draw four bars. The cheapest of the five, and the one that earns its space when a call sounds wrong.</td>
+        </tr>
+        <tr>
+          <td>Contact sources</td>
+          <td><span class="tag-live mid">Half there</span> baresip's <code>contact</code> module holds one contacts file, which is the personal list. There is no corporate directory of any kind.</td>
+          <td>The chips are free once a second source exists. A <code>Directory</code> source needs a new backend and its own decision; until then the chips are <em>Personal</em> and <em>Favourites</em> only.</td>
+        </tr>
+        <tr>
+          <td>Favourites · BLF</td>
+          <td><span class="tag-live no">Not implemented</span> A colleague's live call state needs the <code>dialog</code> event package. The module subscribes to <code>presence</code> only — <code>dialog</code> appears nowhere in its sources. The generic <code>sipevent_subscribe</code> is there, so the framework exists; the handler does not.</td>
+          <td>A new baresip module in C, upstream or vendored. Weeks, not days, and it is not a UI task — it should be scoped on its own before any of this is drawn as reachable.</td>
+        </tr>
+        <tr>
+          <td>Parked calls</td>
+          <td><span class="tag-live no">Nothing at all</span> <code>park</code> has no hits anywhere in baresip's public header. Call parking is a PBX feature baresip does not model.</td>
+          <td>Out of reach, and the chip above the keypad says so rather than pretending. Left in the frame only because the reference has it.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="frames" style="margin-top:6px">
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="hdr" style="gap:4px">
+            <span style="font-size:20px;line-height:1;width:26px">‹</span>
+            <div class="who"><b>Voicemail</b><div class="st"><i></i>2 new</div></div>
+          </div>
+          <div class="body flush">
+            <div class="list pad-top">
+              <div class="vm" style="border-top:0"><div class="play">▶</div><div class="who"><b>Support Bob</b><span>Today, 09:20 · 0:41</span></div></div>
+              <div class="vm"><div class="play">▶</div><div class="who"><b>+33 1 84 88 00 12</b><span>Yesterday, 17:02 · 0:18</span></div></div>
+              <div class="vm"><div class="play">▶</div><div class="who"><b>Clara Mendès</b><span>Tuesday, 11:40 · 1:12</span></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Backed by the core.</b> Reached from the chip, not a tab — so it is a pushed screen with a back chevron and no tab bar, the pattern the reference uses. Fed by the MWI notification the <code>mwi</code> module already emits.</p>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame f-phone">
+          <div class="hdr">
+            <div class="hav">KB</div>
+            <div class="who"><b>Alice Martin</b><div class="st pick"><i style="background:#ffb4b4"></i>Busy ▾</div></div>
+          </div>
+          <div class="body flush">
+            <div class="list pad-top">
+              <div class="glabel" style="padding-top:0;color:var(--accent)">Favourites</div>
+              <div class="favgrid">
+                <div class="blf"><div class="av acc">AL</div><b>Ada</b><span>1002</span></div>
+                <div class="blf busy"><div class="av">SB</div><b>Bob</b><span>1003</span></div>
+                <div class="blf off"><div class="av">CM</div><b>Clara</b><span>1004</span></div>
+                <div class="blf ring"><div class="av">RT</div><b>Ravi</b><span>1005</span></div>
+                <div class="blf off"><div class="av">MJ</div><b>Marie</b><span>1006</span></div>
+                <div class="blf"><div class="av">PL</div><b>Paul</b><span>1007</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="tabs">
+            <div class="tab"><i>⌨</i>Keypad</div>
+            <div class="tab"><i>↺</i>Recents</div>
+            <div class="tab on"><i>☺</i>Contacts</div>
+            <div class="tab"><i>⚙</i>Settings</div>
+          </div>
+        </div>
+        <p class="frame-note"><b>Drawn, but not backed.</b> The lamp on each tile needs the <code>dialog</code> package; baresip's presence module subscribes to <code>presence</code> only. The tab bar stays at four — favourites live inside Contacts, as they do in the reference. Cost is a C module, not a stylesheet.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <h3>The interaction contract — rules the frames cannot show</h3>
+    <div class="contract">
+      <div class="rule-card"><span class="new">New</span><h4>Navigation follows the pointer</h4><p>A phone gets the tab bar at the bottom, under the thumb. A desktop gets the switcher in the title bar, where every other desktop app keeps it. The same three views, two positions.</p></div>
+      <div class="rule-card"><span class="new">New</span><h4>A tap on a row is the call</h4><p>Recents redials on one tap at every width. Contacts dials on one tap below 900 px. Nothing hides behind a long press.</p></div>
+      <div class="rule-card"><span class="new">New</span><h4>Above 900 px, tap selects</h4><p>Only where a detail pane can receive the selection. A mouse mis-clicks more than a finger, so the wide layout asks twice on purpose.</p></div>
+      <div class="rule-card"><span class="keep">Built</span><h4>The number is editable text</h4><p>The dial display is an <code>&lt;input&gt;</code>, so paste, selection and the hardware backspace all work. The on-screen ⌫ is an addition, not a replacement.</p></div>
+      <div class="rule-card"><span class="new">New</span><h4>Typing dials without aiming</h4><p>Digits pressed on the Keypad view reach the field even when it is unfocused. Enter calls, Escape clears. In a call the same digits send DTMF.</p></div>
+      <div class="rule-card"><span class="keep">Built</span><h4>Escape never hangs up</h4><p>In a call only the red button ends it. One control, same place, always — and it never moves when the keypad opens.</p></div>
+      <div class="rule-card"><span class="new">New</span><h4>Every key makes its tone</h4><p>Locally, from the DTMF pair, on the keypad and for in-call DTMF. No usable audio output means a silent keypad, never a broken one.</p></div>
+      <div class="rule-card"><span class="new">New</span><h4>Extras are chips, not tabs</h4><p>Voicemail and parked calls sit above the keypad as chips. The tab bar stays at four, so adding a feature never costs a tab — and a chip that leads nowhere is never drawn.</p></div>
+      <div class="rule-card"><span class="new">New</span><h4>Touch targets are 44 px or more</h4><p>The keys clear it already. The tab bar does not — a 17 px glyph with 2 px of padding misses under a thumb, so it grows on touch widths and stays compact under a pointer.</p></div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <h3>Settled — all six, 2026-10-10</h3>
+    <p class="note">Every question this page opened has an answer. Three of them changed the frames (Q1 navigation, Q5 in-call keypad, Q6 the dimmed controls), two confirmed what was drawn (Q2 keys, Q3 contacts), and one — the switchboard — resolved to <em>no, except two pieces promoted on their own merit</em>. That is a scope change, not just a picture: the call-quality bars and the voicemail chip are now v1 work, and they are the only two rows of the ledger that were promoted.</p>
+    <div class="qs">
+      <div class="q settled"><p><b>Navigation: bottom bar on phone, title-bar switcher on desktop?</b><span class="rec"><strong>Settled 2026-10-10: decision 2 stands — the bottom tab bar at every width.</strong> The title-bar switcher is removed from every frame above, along with its CSS, and the desktop and wide frames now carry the same <code>.tabs</code> block as the phone. GNOME Calls still supplies the title bar, the flat keypad keys and the denser lists; only its navigation was declined.</span></p></div>
+      <div class="q settled"><p><b>Keypad: round keys, or the reference's rounded squares?</b><span class="rec"><strong>Settled 2026-10-10: keep what is drawn.</strong> Circles on the phone, and the flat 10 px-radius keys the desktop window already has — that split is what the frames show, so nothing changes. The phone keeps the iOS proportions it had. Worth revisiting only if you later feel the phone pad reads as borrowed rather than as ours.</span></p></div>
+      <div class="q settled"><p><b>Contacts: the list, or the reference's avatar grid?</b><span class="rec"><strong>Settled 2026-10-10: the list.</strong> Unchanged from what the frames draw — sections by letter, name and number on one row, no grid at any width. That keeps the phone and the desktop reading the same way, and it is the one shape that still works past a few hundred entries.</span></p></div>
+      <div class="q settled"><p><b>Does the switchboard variant belong in v1?</b><span class="rec"><strong>Answered: no — not the variant as drawn.</strong> The ledger column is the reason, and it has not moved: favourites needs a new baresip C module (<code>dialog</code> is not in <code>modules/presence/</code>) and parked calls need a feature baresip does not model at all (<code>park</code> has zero hits in <code>baresip.h</code>). Building a v1 around lamp states we cannot light would put the app's headline feature behind a module nobody has written. <strong>But two pieces are promoted into v1 on their own merit</strong>, because both are passthroughs of what the core already computes: the <strong>call-quality bars</strong> (jitter-buffer counters) and <strong>voicemail</strong> (the <code>mwi</code> module is compiled in and only unwired). They ship as an in-call readout and a recents chip — not as a switchboard screen. Favourites, BLF and parking stay on this page as the roadmap, drawn and blocked.</span></p></div>
+      <div class="q settled"><p><b>In-call: does the keypad replace the controls or push them down?</b><span class="rec"><strong>Settled 2026-10-10: push them down, on both widths.</strong> The desktop frame already did this; the phone frame has been redrawn to match, so Mute and Hold no longer leave the screen when the pad opens. End stays the one fixed point — pinned at the bottom in both, never moved by opening the pad.</span></p></div>
+      <div class="q settled"><p><b>Transfer, Audio and Add&nbsp;Call were drawn dimmed in v1.</b><span class="rec"><strong>Settled 2026-10-10: hide until they work.</strong> They do not appear in any frame on this page and will not appear in the app. The core holds one call, so two of the three cannot work, and the third is a device picker already in Settings. The reference carries all three <em>and</em> Invite and Conference because it sits on a call server we do not have. <b>The same rule covers the switchboard: nothing is drawn greyed-out in a shipping build.</b></span></p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// The dialpad is the same twelve keys in every frame; build them once here so
+// the markup above stays readable and the widths cannot drift apart.
+// An array, not an object: "0" is an integer-like key and JS sorts those
+// first, so object iteration drew 0 1 2 / 3 4 5 … instead of a phone.
+const KEYS = [["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]];
+for (const pad of document.querySelectorAll("[data-pad]")) {
+  const letters = pad.dataset.pad === "letters";
+  for (const [k, sub] of KEYS) {
+    const key = document.createElement("div");
+    key.className = "key";
+    key.textContent = k;
+    if (letters && sub) key.insertAdjacentHTML("beforeend", "<small>" + sub + "</small>");
+    pad.append(key);
+  }
+}
+</script>

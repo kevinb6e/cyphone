@@ -1,0 +1,42 @@
+[package]
+name = "cyphone"
+version = "0.1.0"
+description = "Desktop SIP softphone — Tauri shell over softphone-core"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "cyphone_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# tray-icon: the app lives in the status area when its window is closed.
+# image-png: the tray icon is the same PNG the bundle uses.
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+softphone-core = { path = "../../crates/softphone-core" }
+tauri-plugin-deep-link = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
+# Keypad tones. Moved here with tone.rs from the GTK shell, which is the only
+# shell that had them; the module synthesizes its own DTMF pairs, so this is
+# the whole of what it needs.
+cpal = "0.18.2"
+# Stamping a journal entry. Already in the tree through softphone-core, which
+# writes the same ISO stamps for call history, so this costs a line and no
+# build time.
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+tauri-plugin-global-shortcut = "2"
+
+[features]
+# See `softphone-core/src/features.rs`. The transfer/forwarding/presence/MWI
+# tests here need the core switch on.
+unproven = ["softphone-core/unproven"]
+
+[dev-dependencies]
+# Unit tests in src/host/tests.rs use the in-memory DB.
+softphone-core = { path = "../../crates/softphone-core", features = ["test-support"] }

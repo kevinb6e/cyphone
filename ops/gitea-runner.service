@@ -1,0 +1,31 @@
+# Gitea Actions runner for cyanet/softphone: it executes the ubuntu-24.04
+# jobs of .github/workflows/ci.yml on this machine (host mode, as the user
+# that owns the checkout).
+#
+# Install (this file is the source of truth):
+#   cp ops/gitea-runner.service ~/.config/systemd/user/
+# Register once, from the WorkingDirectory below (token from the repo API,
+#   POST /repos/cyanet/softphone/actions/runners/registration-token):
+#   gitea-runner register --no-interactive --instance https://gitea.cyanet.fr \
+#     --name acid-linux --labels 'ubuntu-24.04:host'
+# Start:
+#   systemctl --user daemon-reload && systemctl --user enable --now gitea-runner
+# The label must equal a runs-on value; jobs whose label has no runner are
+# cancelled on every run until one registers.
+
+[Unit]
+Description=Gitea Actions runner for cyanet/softphone
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/acid/.local/share/gitea-runner
+ExecStart=/usr/local/bin/gitea-runner daemon
+Environment=PATH=/home/acid/.cargo/bin:/home/acid/.local/share/mise/shims:/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin
+Environment=CARGO_PROFILE_DEV_DEBUG=0
+Environment=CARGO_INCREMENTAL=0
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=3h
+
+[Install]
+WantedBy=default.target

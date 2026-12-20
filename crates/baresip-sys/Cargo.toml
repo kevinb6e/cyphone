@@ -1,0 +1,12 @@
+[package]
+name = "baresip-sys"
+version = "0.1.0"
+edition = "2021"
+description = "Raw FFI boundary for baresip (only crate allowed unsafe)"
+license = "GPL-3.0-only"
+links = "baresip"
+
+[build-dependencies]
+cmake = "0.1"
+bindgen = "0.72"
+cc = "1"

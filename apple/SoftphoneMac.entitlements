@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Sandbox off for now: the app shares ~/Library/Application Support
+         and Keychain items with the Tauri app. The network/audio
+         entitlement keys only take effect WITH the sandbox, so they live
+         here as a reminder for task 4.8 (packaging), not as dead config:
+         enable the sandbox + these keys together, or neither.
+    <key>com.apple.security.network.client</key><true/>
+    <key>com.apple.security.network.server</key><true/>
+    <key>com.apple.security.device.audio-input</key><true/>
+    -->
+    <key>com.apple.security.app-sandbox</key>
+    <false/>
+</dict>
+</plist>

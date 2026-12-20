@@ -1,0 +1,29 @@
+[package]
+name = "softphone-core"
+version = "0.1.0"
+edition = "2021"
+description = "Safe Rust domain layer: SIP account and call state machines"
+license = "GPL-3.0-only"
+
+[dependencies]
+baresip-sys = { path = "../baresip-sys" }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+dirs = "5"
+keyring = { version = "4", default-features = false, features = ["v1"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[features]
+# Turns on the surfaces that are built but not shipped yet: call transfer,
+# call forwarding, contact presence and message-waiting. See
+# `src/features.rs`; off in every shipped build.
+unproven = []
+# Test-only helpers (e.g. `Db::memory`) that must not ship in release
+# binaries. Enabled for this crate's own integration tests via the
+# dev-dependency below; ffi/app forward it the same way.
+test-support = []
+
+[dev-dependencies]
+softphone-core = { path = ".", features = ["test-support"] }

@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="fr" class="wa-palette-bright">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyphone</title>
+  </head>
+  <body>
+    <!-- Icon sprite. Every icon in the app is one of these, referenced with
+         <use>. A sprite rather than repeated inline paths because the same six
+         glyphs appear in both the tab bar and the section headers.
+         #icon-sprite takes it out of the flow: the global `svg` sizing rule
+         below overrides the width/height attributes, and an inline box in the
+         body's flow would push the whole shell down. -->
+    <svg id="icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+          <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/>
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/>
+        </symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24">
+          <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+        </symbol>
+        <symbol id="i-people" viewBox="0 0 24 24">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+        </symbol>
+        <symbol id="i-backspace" viewBox="0 0 24 24">
+          <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+        </symbol>
+        <symbol id="i-out" viewBox="0 0 24 24">
+          <path d="M7 14l5-5 5 5z"/>
+        </symbol>
+        <symbol id="i-in" viewBox="0 0 24 24">
+          <path d="M7 10l5 5 5-5z"/>
+        </symbol>
+        <symbol id="i-missed" viewBox="0 0 24 24">
+          <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24">
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+        </symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24">
+          <path d="M19 11h-1.7a4.7 4.7 0 0 0-1-2.6l1.3-1.3-1.4-1.4-1.3 1.3A4.7 4.7 0 0 0 12 5c-.7 0-1.4.2-2 .5L8.6 4.1 7.2 5.5l1.3 1.3A4.7 4.7 0 0 0 7.5 11H6v2h1.7v2.5l-3 3V20h14v-2.2l-3-3V13H19z"/>
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24">
+          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+        </symbol>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path d="M6 4l14 8-14 8z"/>
+        </symbol>
+        <symbol id="i-dialpad" viewBox="0 0 24 24">
+          <circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="12" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/>
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24">
+          <path d="M9.29 6.71a1 1 0 0 1 1.42 0l4.58 4.58a1 1 0 0 1 0 1.42l-4.58 4.58a1 1 0 1 1-1.42-1.42L13.17 12 9.29 8.13a1 1 0 0 1 0-1.42z"/>
+        </symbol>
+        <symbol id="i-log" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2.5L17.5 8H14V4.5zM8 12h8v2H8v-2zm0 4h8v2H8v-2zm0-8h4v2H8V8z"/>
+        </symbol>
+        <symbol id="i-meter" viewBox="0 0 24 24">
+          <path d="M4 20h3v-7H4v7zm6.5 0h3V4h-3v16zM17 20h3v-11h-3v11z"/>
+        </symbol>
+        <symbol id="i-grip" viewBox="0 0 24 24">
+          <path d="M4 7h16v2H4zM4 11h16v2H4zM4 15h16v2H4z"/>
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+          <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="app">
+      <header id="topbar" data-tauri-drag-region>
+        <div class="tb-brand">
+          <span class="tb-mark" data-i18n="app.mark"></span>
+          <span class="tb-name" data-i18n="app.name"></span>
+        </div>
+        <div class="tb-pill" id="tb-status" data-state="unregistered">
+          <span class="tb-dot"></span>
+          <span id="tb-status-text"></span>
+        </div>
+        <div class="tb-account" id="tb-account">
+          <wa-dropdown id="account-dropdown" placement="bottom-end" distance="8"
+            data-i18n-aria="settings.outgoing">
+            <wa-button slot="trigger" id="tb-avatar-btn" class="tb-avatar-btn"
+              appearance="plain" variant="neutral" data-i18n-aria="bar.avatar">
+              <wa-avatar id="tb-avatar" initials="?"></wa-avatar>
+            </wa-button>
+          </wa-dropdown>
+        </div>
+      </header>
+
+      <main id="main">
+          <!-- Floating notice: overlays the view rather than pushing it down,
+               so a long error cannot squeeze the list out of the window. -->
+          <div id="banner" hidden>
+            <span id="banner-text"></span>
+            <wa-button id="banner-close" class="banner-close" type="button"
+              appearance="plain" variant="neutral" size="s"
+              data-i18n-aria="notice.dismiss">
+              <svg viewBox="0 0 24 24"><use href="#i-missed"/></svg>
+            </wa-button>
+          </div>
+
+          <!-- Téléphone -->
+          <section id="view-dialer" class="view" hidden>
+            <div class="card dial-card">
+              <div class="card-head dialer-head">
+                <h1 class="card-title sr-only" data-i18n="dialer.ready"></h1>
+                <!-- Voicemail chip: the count only, never a zero (ui-shell
+                     voicemail spec). A span, not a button — the message list
+                     is not part of this surface, and a chip that cannot act
+                     must not pretend to. role=status announces a new count.
+                     It lives in the head row so appearing reserves no new
+                     vertical space and pushes nothing down. -->
+                <div class="vm-chip" id="voicemail-chip" role="status" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg>
+                  <wa-badge id="voicemail-count" variant="danger" pill></wa-badge>
+                  <span class="sr-only" data-i18n="dialer.voicemail"></span>
+                </div>
+              </div>
+              <div class="dial-wrap">
+                <wa-input id="dial-input" type="text" inputmode="tel"
+                  autocomplete="off" autocapitalize="off" spellcheck="false"
+                  data-i18n-placeholder="dialer.placeholder" data-i18n-aria="dialer.placeholder">
+                  <wa-button slot="suffix" id="dial-clear" class="dial-clear" type="button"
+                    style="visibility:hidden"
+                    appearance="plain" variant="neutral" size="s"
+                    data-i18n-aria="dialer.clear">
+                    <svg viewBox="0 0 24 24"><use href="#i-backspace"/></svg>
+                  </wa-button>
+                </wa-input>
+              </div>
+              <div class="pad" id="dialpad"></div>
+              <wa-button id="btn-call" class="call-pill" type="button" disabled
+                variant="success" appearance="accent">
+                <svg slot="start" viewBox="0 0 24 24"><use href="#i-phone"/></svg>
+                <span data-i18n="dialer.call"></span>
+              </wa-button>
+              <p class="hint" id="dial-hint"></p>
+            </div>
+          </section>
+
+          <!-- Historique -->
+          <section id="view-history" class="view" hidden>
+            <div class="card">
+              <div class="card-head">
+                <h1 class="card-title" data-i18n="section.history"></h1>
+                <wa-button id="btn-clear-history" class="icon-btn" type="button"
+                  appearance="accent" variant="brand" size="s"
+                  data-i18n-aria="history.clear">
+                  <svg viewBox="0 0 24 24"><use href="#i-trash"/></svg>
+                </wa-button>
+              </div>
+              <wa-input id="history-search" class="search-field" type="search"
+                inputmode="search" clearable autocomplete="off" spellcheck="false"
+                data-i18n-placeholder="history.search"
+                data-i18n-aria="history.search">
+                <svg slot="prefix" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+              </wa-input>
+              <div class="chips" id="history-chips" role="group"></div>
+            </div>
+            <div id="history-list"></div>
+            <p class="section-footer" id="history-cap" hidden></p>
+          </section>
+
+          <!-- Annuaire -->
+          <section id="view-contacts" class="view" hidden>
+            <div class="card">
+              <div class="card-head">
+                <h1 class="card-title" data-i18n="section.contacts"></h1>
+                <wa-button id="btn-add-contact" class="icon-btn" type="button"
+                  appearance="accent" variant="brand" size="s"
+                  data-i18n-aria="contacts.add">
+                  <svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+                </wa-button>
+              </div>
+              <wa-input id="contact-search" class="search-field" type="search"
+                inputmode="search" clearable autocomplete="off" spellcheck="false"
+                data-i18n-placeholder="contacts.search" data-i18n-aria="contacts.search">
+                <svg slot="prefix" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+              </wa-input>
+              <div class="chips" id="contact-chips" role="group"></div>
+              <form id="contact-form" class="sub-form" hidden>
+                <h3 class="account-editor-title" id="contact-form-title"
+                  data-i18n="contacts.addTitle"></h3>
+                <wa-input name="name" type="text" required autocomplete="off"
+                  data-i18n-label="contacts.name"></wa-input>
+                <wa-input name="number" type="text" required inputmode="tel"
+                  autocomplete="tel" spellcheck="false"
+                  data-i18n-label="contacts.number"
+                  data-i18n-placeholder="contacts.numberPlaceholder"></wa-input>
+                <div class="form-actions account-form-actions">
+                  <wa-button type="button" id="btn-contact-delete"
+                    class="btn-delete-account" variant="danger" appearance="plain"
+                    data-i18n="settings.delete" hidden></wa-button>
+                  <wa-button type="button" id="btn-contact-cancel"
+                    variant="neutral" appearance="outlined" data-i18n="contacts.cancel"></wa-button>
+                  <wa-button type="submit" variant="brand" appearance="accent"
+                    data-i18n="contacts.submit"></wa-button>
+                </div>
+              </form>
+            </div>
+            <div id="contacts-list"></div>
+          </section>
+
+          <!-- Journal -->
+          <section id="view-journal" class="view" hidden>
+            <div class="card">
+              <div class="card-head">
+                <h1 class="card-title" data-i18n="section.journal"></h1>
+                <wa-button id="btn-clear-journal" class="icon-btn" type="button"
+                  appearance="accent" variant="brand" size="s"
+                  data-i18n-aria="journal.clear">
+                  <svg viewBox="0 0 24 24"><use href="#i-trash"/></svg>
+                </wa-button>
+              </div>
+              <p class="empty" id="journal-empty" data-i18n="journal.empty" hidden></p>
+              <div id="journal-list" class="rows"></div>
+            </div>
+            <p class="section-footer" data-i18n="journal.hint"></p>
+          </section>
+
+          <!-- Paramètres -->
+          <section id="view-settings" class="view" hidden>
+            <div class="settings-scroll">
+              <!-- One card for the lines and the form of the selected one: the
+                   Add button sits with the list it grows, and the editor below
+                   it is visibly that line's form (or the new line's draft). -->
+              <form id="account-form">
+              <h2 class="section-title" data-i18n="settings.accounts"></h2>
+              <div class="card">
+                <div id="account-list" class="rows account-list"></div>
+                <wa-button type="button" id="btn-add-account" class="add-account-row"
+                  appearance="plain" variant="brand">
+                  <svg viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+                  <span data-i18n="settings.addAccount"></span>
+                </wa-button>
+
+                <details class="account-editor" id="account-details" open>
+                  <summary class="account-editor-title" id="account-form-title"
+                    data-i18n="settings.connection"></summary>
+                  <div class="account-switch-row" id="account-switch-row">
+                    <span data-i18n="settings.enabled"></span>
+                    <wa-switch id="account-enabled" data-i18n-aria="settings.enabled"></wa-switch>
+                  </div>
+                  <wa-input name="server" type="text" autocomplete="off" required
+                    data-i18n-label="settings.server"
+                    data-i18n-placeholder="settings.serverPlaceholder"></wa-input>
+                  <wa-input name="username" type="text" autocomplete="username" required
+                    data-i18n-label="settings.username"></wa-input>
+                  <wa-input name="password" type="password" autocomplete="new-password"
+                    password-toggle data-i18n-label="settings.password"></wa-input>
+                  <!-- Rarely touched fields stay one tap away, not in the
+                       face: display name, transport and NAT traversal under
+                       a native disclosure. Values fill and submit the same
+                       whether it is open or not. -->
+                  <details class="account-advanced">
+                    <summary data-i18n="settings.advanced"></summary>
+                    <wa-input name="displayName" type="text" autocomplete="off"
+                      data-i18n-label="settings.displayNameOptional"></wa-input>
+                    <wa-select name="transport" data-no-i18n data-i18n-label="settings.transport">
+                      <wa-option value="udp">UDP</wa-option>
+                      <wa-option value="tcp">TCP</wa-option>
+                      <wa-option value="tls">TLS</wa-option>
+                    </wa-select>
+                    <wa-input name="stunServer" type="text" autocomplete="off"
+                      data-i18n-label="settings.stun"
+                      data-i18n-placeholder="settings.stunPlaceholder"></wa-input>
+                    <p class="hint" data-i18n="settings.stunHint"></p>
+                  </details>
+
+                  <div class="form-error" id="form-error" hidden></div>
+                  <div class="form-actions account-form-actions">
+                    <wa-button type="button" id="btn-delete-account" class="btn-delete-account"
+                      variant="danger" appearance="plain" data-i18n="settings.delete" hidden></wa-button>
+                    <wa-button type="button" id="btn-cancel-account" variant="neutral"
+                      appearance="outlined" data-i18n="contacts.cancel" hidden></wa-button>
+                    <wa-button type="submit" variant="brand" appearance="accent"
+                      data-i18n="settings.save"></wa-button>
+                  </div>
+                </details>
+              </div>
+              </form>
+
+              <!-- Codecs are stored on the account but are not part of it: the
+                   order is a technical choice and saves itself on every
+                   reorder, like a system preference, so there is no button. -->
+              <h2 class="section-title" data-i18n="settings.codecs"></h2>
+              <div class="card">
+                <ul class="codec-list" id="codec-list"></ul>
+              </div>
+              <div class="form-error" id="codec-error" hidden></div>
+              <p class="section-footer" data-i18n="settings.codecsHint"></p>
+
+              <!-- Forwarding rules live on the account like the codec order,
+                   so they save on their own button too: changing where calls
+                   go should not resubmit the credentials. -->
+              <div id="fwd-section">
+              <h2 class="section-title" data-i18n="settings.forwarding"></h2>
+              <div class="card" id="card-forwarding">
+                <wa-input id="fwd-unconditional" name="fwdUnconditional" type="text" autocomplete="off"
+                  data-i18n-label="settings.fwdUnconditional"
+                  data-i18n-placeholder="settings.fwdTargetPlaceholder"></wa-input>
+                <wa-input id="fwd-busy" name="fwdBusy" type="text" autocomplete="off"
+                  data-i18n-label="settings.fwdBusy"
+                  data-i18n-placeholder="settings.fwdTargetPlaceholder"></wa-input>
+                <wa-input id="fwd-no-answer" name="fwdNoAnswer" type="text" autocomplete="off"
+                  data-i18n-label="settings.fwdNoAnswer"
+                  data-i18n-placeholder="settings.fwdTargetPlaceholder"></wa-input>
+                <wa-input id="fwd-rings" name="fwdRings" type="number" min="5" max="120" step="5" value="20"
+                  data-i18n-label="settings.fwdRings"></wa-input>
+                <div class="form-actions account-form-actions">
+                  <wa-button type="button" id="btn-save-forwarding"
+                    variant="brand" appearance="accent" data-i18n="settings.saveForwarding"></wa-button>
+                </div>
+              </div>
+              <div class="form-error" id="fwd-error" hidden></div>
+              <p class="section-footer" data-i18n="settings.fwdHint"></p>
+              </div>
+
+              <h2 class="section-title" data-i18n="settings.sound"></h2>
+              <div class="card">
+                <div class="settings-row">
+                  <span data-i18n="settings.input"></span>
+                  <wa-select id="audio-input" data-i18n-aria="settings.input"></wa-select>
+                </div>
+                <div class="settings-row">
+                  <span data-i18n="settings.output"></span>
+                  <wa-select id="audio-output" data-i18n-aria="settings.output"></wa-select>
+                </div>
+              </div>
+              <p class="section-footer" data-i18n="settings.soundHint"></p>
+
+              <h2 class="section-title" data-i18n="settings.window"></h2>
+              <div class="card">
+                <div class="settings-row">
+                  <span data-i18n="settings.minimizeTray"></span>
+                  <wa-switch id="minimize-tray" data-i18n-aria="settings.minimizeTray"></wa-switch>
+                </div>
+              </div>
+              <p class="section-footer" data-i18n="settings.minimizeTrayHint"></p>
+
+              <h2 class="section-title" data-i18n="settings.startup"></h2>
+              <div class="card">
+                <div class="settings-row">
+                  <span data-i18n="settings.autostart"></span>
+                  <wa-switch id="auto-start" data-i18n-aria="settings.autostart"></wa-switch>
+                </div>
+              </div>
+              <p class="section-footer" data-i18n="settings.autostartHint"></p>
+
+              <!-- The options are written from the tables, in each language's
+                   own name, so the control is left empty here rather than
+                   carrying literals that would then be wrong in one of them. -->
+              <h2 class="section-title" data-i18n="settings.language"></h2>
+              <div class="card">
+                <div class="settings-row">
+                  <span data-i18n="settings.languageLabel"></span>
+                  <wa-select id="locale-select" data-i18n-aria="settings.languageLabel"></wa-select>
+                </div>
+              </div>
+              <p class="section-footer" data-i18n="settings.languageHint"></p>
+
+              <p class="section-footer" data-i18n="settings.passwordHint"></p>
+            </div>
+          </section>
+
+          <!-- Incoming call (owns the window) -->
+          <section id="view-incoming" class="view centred" hidden>
+            <div class="call-card">
+              <div class="call-label" data-i18n="call.incoming"></div>
+              <wa-avatar id="incoming-avatar" class="call-avatar-lg"></wa-avatar>
+              <div class="call-peer" id="incoming-caller"></div>
+              <div class="call-sub" id="incoming-caller-sub" hidden></div>
+              <div class="call-actions">
+                <span class="round-unit">
+                  <wa-button id="btn-reject" class="round-btn" type="button"
+                    appearance="plain" variant="neutral">
+                    <span class="round red"><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><use href="#i-phone"/></svg></span>
+                  </wa-button>
+                  <span class="ctrl-label" data-i18n="call.reject"></span>
+                </span>
+                <span class="round-unit">
+                  <wa-button id="btn-answer" class="round-btn" type="button"
+                    appearance="plain" variant="neutral">
+                    <span class="round call"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg></span>
+                  </wa-button>
+                  <span class="ctrl-label" data-i18n="call.answer"></span>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Active call (owns the window) -->
+          <section id="view-call" class="view centred" hidden>
+            <div class="call-card">
+              <wa-avatar id="call-avatar" class="call-avatar"></wa-avatar>
+              <div class="call-peer" id="call-peer"></div>
+              <div class="call-timer"><wa-spinner id="call-spinner" hidden></wa-spinner><span id="call-state"></span></div>
+              <div class="ctrl-row" id="call-controls">
+                <span class="ctrl-unit">
+                  <wa-button id="btn-mute" class="ctrl" type="button"
+                    appearance="plain" variant="neutral">
+                    <span class="round"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
+                  </wa-button>
+                  <span class="ctrl-label" data-i18n="call.mute"></span>
+                </span>
+                <span class="ctrl-unit">
+                  <wa-button id="btn-hold" class="ctrl" type="button"
+                    appearance="plain" variant="neutral">
+                    <span class="round"><svg viewBox="0 0 24 24"><use href="#i-pause"/></svg></span>
+                  </wa-button>
+                  <span class="ctrl-label" data-i18n="call.hold"></span>
+                </span>
+                <span class="ctrl-unit">
+                  <wa-button id="btn-dtmf-toggle" class="ctrl" type="button"
+                    appearance="plain" variant="neutral">
+                    <span class="round"><svg viewBox="0 0 24 24"><use href="#i-dialpad"/></svg></span>
+                  </wa-button>
+                  <span class="ctrl-label" data-i18n="call.dtmf"></span>
+                </span>
+                <span class="ctrl-unit" id="ctrl-transfer-unit">
+                  <wa-button id="btn-transfer" class="ctrl" type="button"
+                    appearance="plain" variant="neutral">
+                    <span class="round"><svg viewBox="0 0 24 24"><use href="#i-out"/></svg></span>
+                  </wa-button>
+                  <span class="ctrl-label" data-i18n="call.transfer"></span>
+                </span>
+                <!-- Offered only for a call with media: an unanswered call has
+                     no counters to show, and a control that opens an empty
+                     panel is worse than an absent control. -->
+                <span class="ctrl-unit" id="ctrl-diag-unit" hidden>
+                  <wa-button id="btn-diag" class="ctrl" type="button"
+                    appearance="plain" variant="neutral">
+                    <span class="round"><svg viewBox="0 0 24 24"><use href="#i-meter"/></svg></span>
+                  </wa-button>
+                  <span class="ctrl-label" data-i18n="call.details"></span>
+                </span>
+              </div>
+              <!-- The keypad pushes the control row down rather than replacing
+                   it, so End keeps its position and Mute and Hold stay
+                   reachable (ui-shell spec). -->
+              <div class="pad mini" id="call-dialpad" hidden></div>
+              <!-- The transfer screen, same push-down pattern as the keypad:
+                   End keeps its position, and both modes share one panel —
+                   blind entry while no transfer runs, the consultation state
+                   while one does — so the screen never offers controls for a
+                   transfer that is not running (call-transfer spec). -->
+              <div class="transfer" id="call-transfer" hidden>
+                <div class="call-label" data-i18n="transfer.title"></div>
+                <div id="transfer-blind">
+                  <wa-input id="transfer-target" type="text" autocomplete="off"
+                    data-i18n-placeholder="transfer.target"
+                    data-i18n-aria="transfer.target"></wa-input>
+                  <div class="transfer-actions">
+                    <wa-button id="btn-transfer-send" type="button"
+                      variant="brand" appearance="accent"
+                      data-i18n="transfer.send"></wa-button>
+                    <wa-button id="btn-transfer-consult" type="button"
+                      variant="neutral" appearance="outlined"
+                      data-i18n="transfer.consultStart"></wa-button>
+                    <wa-button id="btn-transfer-back" type="button"
+                      variant="neutral" appearance="plain"
+                      data-i18n="transfer.cancel"></wa-button>
+                  </div>
+                </div>
+                <div id="transfer-consult" hidden>
+                  <div class="transfer-peer" id="transfer-consult-peer"></div>
+                  <div class="call-sub" id="transfer-consult-status"
+                    data-i18n="transfer.consulting"></div>
+                  <div class="transfer-actions">
+                    <!-- Disabled until the target answers: completing an
+                         unanswered consultation would REFER the peer to a
+                         phone nobody picked up. -->
+                    <wa-button id="btn-transfer-complete" type="button" disabled
+                      variant="neutral" appearance="outlined"
+                      data-i18n="transfer.complete"></wa-button>
+                    <wa-button id="btn-transfer-cancel" type="button"
+                      variant="neutral" appearance="plain"
+                      data-i18n="transfer.cancel"></wa-button>
+                  </div>
+                </div>
+              </div>
+              <wa-button id="btn-hangup" class="call-pill hangup" type="button"
+                variant="danger" appearance="accent"
+                data-i18n-aria="call.hangup">
+                <svg slot="start" viewBox="0 0 24 24" style="transform:rotate(135deg)"><use href="#i-phone"/></svg>
+                <span data-i18n="call.hangup"></span>
+              </wa-button>
+            </div>
+            <!-- The live numbers sit under the card, not in it: the card is the
+                 call's controls, and a measurement table between them pushed
+                 End down every time it opened. Placed out of the flow so
+                 opening it moves nothing (call-diagnostics spec). -->
+            <div class="diag" id="call-diag" hidden>
+              <div class="diag-rows" id="call-diag-rows"></div>
+              <p class="hint" id="call-diag-empty" data-i18n="diag.measuring"></p>
+            </div>
+          </section>
+        </main>
+
+      <wa-dialog id="confirm-dialog">
+        <span slot="label" data-i18n="common.confirm"></span>
+        <p id="confirm-message"></p>
+        <wa-button slot="footer" id="btn-confirm-cancel" type="button"
+          variant="neutral" appearance="outlined" data-i18n="contacts.cancel"></wa-button>
+        <wa-button slot="footer" id="btn-confirm-ok" type="button"
+          variant="brand" appearance="accent" data-i18n="common.confirm"></wa-button>
+      </wa-dialog>
+
+      <nav id="tabbar" data-i18n-aria="nav.sections">
+        <div class="tabs" id="tab-bar"></div>
+      </nav>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

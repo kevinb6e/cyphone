@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.kevinb6e.Cyphone</id>
+  <launchable type="desktop-id">io.github.kevinb6e.Cyphone.desktop</launchable>
+  <name>Cyphone</name>
+  <developer id="io.github.kevinb6e">
+    <name>Cyanet</name>
+  </developer>
+
+  <summary>A SIP softphone for the desktop</summary>
+
+  <description>
+    <p>
+      Cyphone is a SIP client for the desktop. One Rust core talks to baresip,
+      and a small native shell draws the phone.
+    </p>
+    <p>
+      Register one account against any SIP server, then place and receive calls
+      with a dialer, a call screen with mute, hold and keypad, call history, and
+      a contact book. Codec order is configurable per account.
+    </p>
+    <p>
+      Audio stays on the machine: the password goes to the session keyring, the
+      account file holds no credentials, and the call media goes straight from
+      the network to your sound card.
+    </p>
+  </description>
+
+  <categories>
+    <category>Network</category>
+    <category>Telephony</category>
+  </categories>
+
+  <keywords>
+    <keyword>SIP</keyword>
+    <keyword>VoIP</keyword>
+    <keyword>softphone</keyword>
+    <keyword>telephone</keyword>
+    <keyword>call</keyword>
+  </keywords>
+
+  <url type="homepage">https://github.com/kevinb6e/softphone</url>
+  <url type="bugtracker">https://github.com/kevinb6e/softphone/issues</url>
+  <url type="vcs-browser">https://github.com/kevinb6e/softphone</url>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+    <internet>always</internet>
+  </requires>
+
+  <recommends>
+    <control>touch</control>
+  </recommends>
+
+  <content_rating type="oars-1.1"/>
+
+  <screenshots>
+    <screenshot type="default">
+      <image type="source">https://github.com/kevinb6e/softphone/raw/branch/main/docs/screenshots/phone-shell.png</image>
+      <caption>The dialer, with the five sections in the tab bar</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source">https://github.com/kevinb6e/softphone/raw/branch/main/docs/screenshots/call-screen.png</image>
+      <caption>An active call: mute, hold, keypad, and hang up</caption>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="0.1.0" date="2026-10-27">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+
+  <update_contact>maintainers@example.com</update_contact>
+</component>

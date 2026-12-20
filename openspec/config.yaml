@@ -1,0 +1,42 @@
+schema: spec-driven
+
+context: |
+  Tech stack: Rust (core, safe wrapper over FFI), baresip (BSD-licensed C SIP
+  engine, statically linked, built with CMake), Tauri 2 (desktop UI, webview
+  frontend in TypeScript). Desktop only: macOS first, then Windows/Linux.
+  No mobile, no video, no chat in v1.
+
+  Domain: SIP softphone (VoIP). Inspired by Telephone.app (GPLv3, macOS) but
+  written from scratch — no copied code, name, or assets. Adopts Telephone's
+  clean Domain/UseCases layering adapted to Rust crates.
+
+  Hard rule: ALL unsafe/FFI code is quarantined in the `baresip-sys` crate
+  (~3.8k lines; review by its ~80 unsafe blocks, not line count). Everything
+  above it is safe Rust. The UI talks to the core only via typed Tauri
+  commands/events.
+
+  Repo conventions: cargo workspaces, conventional commits, GitHub Actions CI
+  (macOS/Windows/Linux matrix). Maintainer is a Rust beginner — prefer simple,
+  explicit code over clever generics/macros.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

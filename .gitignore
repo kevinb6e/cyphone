@@ -1,0 +1,22 @@
+target/
+node_modules/
+dist/
+build/
+.DS_Store
+.env
+.venv
+.zvec-grep/
+codedb.snapshot
+.opencode/
+
+# Tauri build output
+app/src-tauri/gen/
+.task/
+
+# Machine-specific openssl prefix written by build-rust.sh
+apple/.openssl-prefix
+credentials.txt
+
+# Private design references: screenshots of other people's apps, sometimes
+# with real names and numbers in them. Never committed.
+references/

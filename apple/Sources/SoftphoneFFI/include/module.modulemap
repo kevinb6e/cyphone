@@ -1,0 +1,4 @@
+module SoftphoneFFI {
+    header "softphone_ffi.h"
+    export *
+}

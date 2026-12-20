@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/softphone-core", "crates/softphone-ffi", "crates/baresip-sys", "crates/softphone-cli", "app/src-tauri"]
+resolver = "2"

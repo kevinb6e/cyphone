@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Cyphone
+GenericName=SIP softphone
+Comment=Place and receive SIP calls
+Exec=cyphone
+Icon=io.github.kevinb6e.Cyphone
+Terminal=false
+Type=Application
+Categories=Network;Telephony;
+Keywords=SIP;VoIP;phone;call;softphone;
+StartupNotify=true
+StartupWMClass=io.github.kevinb6e.Cyphone

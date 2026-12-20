@@ -1,0 +1,107 @@
+# Task runner for the softphone repo. Install: brew install go-task
+# `task check` runs the full AGENTS.md gate.
+version: '3'
+
+# Xcode path used when xcode-select points at Command Line Tools
+# (AGENTS.md). Harmless when full Xcode is already selected.
+vars:
+  DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  # ── Rust ──────────────────────────────────────────────────────
+  rust:test:
+    desc: cargo test (workspace)
+    cmds: [cargo test]
+
+  rust:clippy:
+    desc: cargo clippy, warnings denied
+    cmds: [cargo clippy --workspace --all-targets]
+
+  rust:fmt:
+    desc: cargo fmt --check
+    cmds: [cargo fmt --check]
+
+  rust:
+    desc: All Rust checks
+    deps: [rust:test, rust:clippy, rust:fmt]
+
+  # ── Apple ─────────────────────────────────────────────────────
+  apple:rust:
+    desc: Build + stage FFI staticlib for SwiftPM (skipped when unchanged)
+    dir: apple
+    sources: [../crates/**]
+    generates: [Sources/SoftphoneFFI/lib/libsoftphone_ffi.a]
+    cmds: [./scripts/build-rust.sh]
+
+  apple:xcodeproj:
+    desc: Regenerate Softphone.xcodeproj and verify it is in sync
+    dir: apple
+    sources: [scripts/gen-xcodeproj.py, Sources/**/*.swift]
+    cmds:
+      - python3 scripts/gen-xcodeproj.py
+      - python3 scripts/gen-xcodeproj.py --check
+
+  apple:build:
+    desc: swift build
+    dir: apple
+    deps: [apple:rust]
+    cmds: [swift build]
+
+  apple:test:
+    desc: swift test (full Xcode toolchain)
+    dir: apple
+    deps: [apple:rust]
+    env:
+      DEVELOPER_DIR: '{{.DEVELOPER_DIR}}'
+    cmds: [swift test]
+
+  apple:xcode:
+    desc: xcodebuild the SoftphoneMac scheme (Debug)
+    deps: [apple:xcodeproj]
+    env:
+      DEVELOPER_DIR: '{{.DEVELOPER_DIR}}'
+    cmds:
+      - xcodebuild -project apple/Softphone.xcodeproj -scheme SoftphoneMac
+        -configuration Debug build
+
+  apple:
+    desc: All Apple checks
+    deps: [apple:build, apple:test, apple:xcode]
+
+  # ── Desktop shell ─────────────────────────────────────────────
+  app:lint:
+    desc: biome lint (npm ci first)
+    dir: app
+    cmds: [npm run lint]
+
+  app:typecheck:
+    desc: tsc --noEmit
+    dir: app
+    cmds: [npm run typecheck]
+
+  app:test:
+    desc: node --test on the shell frontend
+    dir: app
+    cmds: [npm test]
+
+  app:
+    desc: All shell checks
+    deps: [app:lint, app:typecheck, app:test]
+
+  app:package:
+    # Production installers. `tauri build` adds the tauri `custom-protocol`
+    # feature, which makes the webview load the embedded app/dist; a plain
+    # `cargo build --release` compiles in dev mode and the installed app then
+    # tries http://localhost:1420 and fails with "Connection refused".
+    desc: Production installers (deb/AppImage) with the frontend embedded
+    dir: app
+    cmds: [npm run tauri build]
+
+  # ── Gates ─────────────────────────────────────────────────────
+  check:
+    desc: Full AGENTS.md gate (Rust + shell frontend + Apple)
+    deps: [rust, app, apple]
