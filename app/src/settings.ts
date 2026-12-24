@@ -122,7 +122,10 @@ export function wireAccount(deps: AccountDeps): void {
       server: value("server"),
       username: value("username"),
       displayName: value("displayName") || null,
-      transport: (f.elements.namedItem("transport") as HTMLSelectElement).value,
+      // wa-select reads null while no option is chosen; the core accepts
+      // only udp/tcp/tls, so a select with no default falls back to udp.
+      transport:
+        (f.elements.namedItem("transport") as HTMLSelectElement | null)?.value || "udp",
       stunServer: value("stunServer") || null,
       codecs: deps.codecs(),
       password: value("password") || null,

@@ -6,6 +6,7 @@ what a user would notice; the reasoning lives in git history.
 
 ## main / unreleased
 
+- [FIX] Accounts: adding a new line no longer fails with a null transport error — the transport selector defaults to UDP.
 - [FIX] Calls: the incoming-call controls no longer paint their discs over the Rejeter/Répondre labels.
 - [FIX] Calls: the call screen keeps the focused call instead of switching to the newest live call, and the history and journal lists keep their current contents on screen while a refresh loads, showing a retryable failure state if the read fails. #50
 - [CHANGE] Screens: an Apple-style pass across dialer, Historique, Annuaire, Journal and the call screens — grouped section cards, real button rows with 40px+ targets, retryable load failures, a dialer that fits the minimum window height, caller avatars and a deterministic three-column in-call control grid.
